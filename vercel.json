@@ -35,5 +35,15 @@
       "destination": "https://www.donutste.com/doughssant/",
       "permanent": false
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/talea",
+      "destination": "/menu/index.html"
+    },
+    {
+      "source": "/talea/",
+      "destination": "/menu/index.html"
+    }
   ]
 }

@@ -42,6 +42,11 @@ const DAYS = [
   // 7:30-9:30 AM. Shows only until Thanksgiving, then disappears on its own.
   { key: 'Tgv', name: 'Thanksgiving', special: true, match: /thanksgiving\s*pre-?order/i, hours: '7:30 AM – 9:30 AM',
     dateFor: (y) => { const d = new Date(Date.UTC(y, 10, 1)); const first = (4 - d.getUTCDay() + 7) % 7; return y + '-11-' + String(1 + first + 21).padStart(2, '0'); } },
+  // One-night event with its own page (/talea/). Square category with "Talea" in its name (e.g. "Talea Pop-Up").
+  // Shows through Dec 22, 2026, then disappears from the site on its own. Pickup at the event, from 6 PM.
+  // A pickup window in an item description (e.g. "6pm - 10pm") overrides the hours below.
+  { key: 'Tal', name: 'Donutste x Talea', special: true, page: '/talea/', match: /talea/i, hours: '6 PM – 10 PM',
+    place: 'Talea Williamsburg', addr: '87 Richardson St, Brooklyn, NY 11211', dateFor: () => '2026-12-22' },
 ];
 async function listAll(types) {
   let cursor, out = [];
@@ -224,7 +229,7 @@ async function getMenu(debug) {
     timezone: L.timezone || 'America/New_York',
     address: [a.address_line_1, a.address_line_2, a.locality].filter(Boolean).join(', '),
     days: DAYS.filter((d) => d.special ? (special[d.key] && items.some((i) => i.days.includes(d.key))) : (d.popup || hours[d.key] || items.some((i) => i.days.includes(d.key))))
-      .map(({ key, name, dow, popup, special: sp }) => ({ key, name, dow, popup: !!popup, special: !!sp, date: sp ? special[key] : undefined }))
+      .map(({ key, name, dow, popup, special: sp, page, place, addr }) => ({ key, name, dow, popup: !!popup, special: !!sp, date: sp ? special[key] : undefined, page, place, addr }))
       .sort((a, b) => b.special - a.special),
   };
 }

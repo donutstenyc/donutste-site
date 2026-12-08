@@ -174,9 +174,27 @@ footer{padding-top:30px;padding-bottom:40px;font-size:12px;color:var(--soft);dis
 .dhd{grid-template-columns:minmax(0,1fr)!important;align-items:start}.dhd h2{overflow-wrap:anywhere}.dhd .sks{flex-wrap:wrap;margin-top:clamp(6px,1vw,14px)}
 .item .story{margin:12px 0 0;max-width:58ch;font-family:var(--display);font-style:italic;font-size:clamp(19px,1.5vw,23px);line-height:1.35;color:var(--ink)}
 .item .desc{margin:12px 0 0;max-width:58ch;color:var(--soft);font-size:clamp(15px,1.1vw,17px);line-height:1.55}
+
+/* EVENT PAGE (e.g. /talea/) */
+body.ev .hits-hd,body.ev #heart,body.ev #herorow,body.ev #jump{display:none}
+body.ev .hero{min-height:auto;padding-top:130px}
+body.ev .hero h1{font-size:clamp(56px,10.5vw,170px);line-height:.9}
+body.ev .hero h1 .x{font-style:italic;text-transform:none;color:var(--pink);font-size:.7em;padding:0 .08em}
+.evd{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;margin:30px auto 0;font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.evd span{display:inline-flex;align-items:center;gap:14px}.evd span+span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--pink)}
+.evg{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.4vw,20px);margin:clamp(36px,6vh,64px) auto 0;max-width:1200px}
+.evg figure{margin:0}.evg img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:999px 999px 6px 6px}
+.evg figcaption{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);margin-top:12px;line-height:1.5}
+@media (max-width:760px){.evg{grid-template-columns:repeat(2,1fr)}.evd{flex-direction:column;align-items:center;gap:8px}.evd span+span::before{display:none}}
+.evc{margin-top:clamp(30px,5vh,48px);display:flex;justify-content:center}.evc .pill{margin:0;font-size:14px;padding:12px 12px 12px 22px}
+.evb{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,80px);align-items:center;max-width:1200px;margin:clamp(70px,12vh,140px) auto;padding-top:clamp(50px,8vh,90px);border-top:1px solid var(--hair)}
+.evb h2{font-size:clamp(44px,6vw,96px);margin:16px 0 18px}.evb img.tw{height:54px;width:auto;margin-bottom:26px;opacity:.9}
+.evb .ph{display:grid;grid-template-columns:1fr 1fr;gap:14px}.evb .ph img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px}
+.evb .ph figure{margin:0}.evb .ph figcaption{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);margin-top:10px}
+@media (max-width:820px){.evb{grid-template-columns:1fr}}
 </style></head>
 <body>
-<header class="wrap" id="hd"><div class="bar"><a href="/" aria-label="Donutste"><img src="navlogo.webp" alt="Donutste Doughnuts"></a>
+<header class="wrap" id="hd"><div class="bar"><a href="/" aria-label="Donutste"><img src="/menu/navlogo.webp" alt="Donutste Doughnuts"></a>
 <nav><a class="on" href="/menu/">Menu</a><a href="/fit/">Donutste Fit</a><a href="/doughssant/">Doughssant</a><a href="/coffee/">Coffee</a><a href="/gift-cards/">Gift Cards</a><a href="/press/">Press</a><a href="/our-story/">Our Story</a></nav>
 <a class="pill" href="#d-Wed">Pre-order now <i></i></a></div></header>
 
@@ -208,8 +226,8 @@ footer{padding-top:30px;padding-bottom:40px;font-size:12px;color:var(--soft);dis
     <a class="lnk" href="https://www.instagram.com/reel/CopvAF3JLu-/" target="_blank" rel="noopener">Watch it on Instagram</a>
   </div>
   <div class="vids">
-    <video poster="heart.jpg?v=2" muted loop playsinline autoplay preload="auto" aria-label="The Red Velvet Creme Brulee Heart turning in the light"><source src="heart.hevc.mp4" type='video/mp4; codecs="hvc1.2.4.L120.B0"'><source src="heart.mp4?v=2" type="video/mp4"></video>
-    <video class="b" poster="pull.jpg?v=2" muted loop playsinline autoplay preload="auto" aria-label="The heart pulled apart, cream inside"><source src="pull.hevc.mp4" type='video/mp4; codecs="hvc1.2.4.L120.B0"'><source src="pull.mp4?v=2" type="video/mp4"></video>
+    <video poster="/menu/heart.jpg?v=2" muted loop playsinline autoplay preload="auto" aria-label="The Red Velvet Creme Brulee Heart turning in the light"><source src="/menu/heart.hevc.mp4" type='video/mp4; codecs="hvc1.2.4.L120.B0"'><source src="/menu/heart.mp4?v=2" type="video/mp4"></video>
+    <video class="b" poster="/menu/pull.jpg?v=2" muted loop playsinline autoplay preload="auto" aria-label="The heart pulled apart, cream inside"><source src="/menu/pull.hevc.mp4" type='video/mp4; codecs="hvc1.2.4.L120.B0"'><source src="/menu/pull.mp4?v=2" type="video/mp4"></video>
   </div>
 </section>
 
@@ -252,7 +270,7 @@ var SK={
  drizzle:'<path d="M14 36 q12 -10 24 0 t24 0 t24 0"/><path d="M14 54 q12 -10 24 0 t24 0 t24 0" class="p"/><path d="M14 72 q12 -10 24 0 t24 0 t24 0"/>',
  wheat:'<path d="M50 88 V20"/>'+(function(){var s='';for(var y=28;y<70;y+=10){s+='<path d="M50 '+y+' q-12 -2 -14 -12 q10 0 14 12z"/><path class="p" d="M50 '+(y+4)+' q12 -2 14 -12 q-10 0 -14 12z"/>'}return s})()
 };
-var KEY=[['sweet potato','sweetpotato'],['key lime','lime'],['\\blimes?\\b','lime'],['dragon ?fruit','dragonfruit'],['br[uû]l[eé]e','brulee'],['mixed berr','mixedberry'],['red velvet','cocoa'],['nog\\b','nog'],['old bay','oldbay'],['sorrel','sorrel'],['ginger','sorrel'],['oreo','oreo'],['cookies (&|and) cream','oreo'],['cookie monster','oreo'],['cream cheese','cream'],['mascarpone','cream'],['biscoff','biscoff'],['speculoos','biscoff'],['sugar cookie','sugarcookie'],['shortbread','shortbread'],['matcha','matcha'],['\\bube\\b','ube'],['guava','guava'],['peach','peach'],['banana','banana'],['carrot','carrot'],['pecan','pecan'],['praline','caramel'],['caramel|carmel','caramel'],['cherr','cherry'],['cranberr','cranberry'],['blueberr','blueberry'],['raspberr','raspberry'],['framboise','raspberry'],['strawberr','strawberry'],['rhubarb','rhubarb'],['pistachio','pistachio'],['kataifi','kataifi'],['hazelnut','hazelnut'],['nutella','hazelnut'],['peanut','peanut'],['cashew','cashew'],['cardamom','cardamom'],['marshmallow|s.mores?\\b','marshmallow'],['espresso|tiramisu|coffee','coffee'],['champagne|mo[eë]t','champagne'],['custard|pudding','custard'],['pumpkin','pumpkin'],['apple','apple'],['lemon','lemon'],['orange','orange'],['coconut','coconut'],['chocolate|brownie','chocolate'],['cocoa','cocoa'],['toffee','toffee'],['\\bdates?\\b','date'],['nutmeg','nutmeg'],['cheddar','cheddar'],['mozzarella','mozzarella'],['parmesan','parmesan'],['bacon','bacon'],['poblano','poblano'],['pepperoni|pizza','pepperoni'],['everything','everything'],['caviar|\\bdill\\b','dill'],['parsley','parsley'],['garlic','garlic'],['black pepper|cracked pepper','pepper'],['egg yolk|\\begg\\b','egg'],['sprinkle','sprinkles'],['cinnamon','cinnamon'],['vanilla','vanilla'],['frosting|whipped','frosting'],['cookie','sugarcookie'],['berr','mixedberry'],['glaze|drizzle|icing','glaze']].map(function(k){return [new RegExp(k[0],'i'),k[1]]});
+var KEY=[['sweet potato','sweetpotato'],['key lime','lime'],['\\blimes?\\b','lime'],['dragon ?fruit','dragonfruit'],['br[uû]l[eé]e','brulee'],['mixed berr','mixedberry'],['red velvet','cocoa'],['egg ?nog|nog\\b','nog'],['old bay','oldbay'],['sorrel','sorrel'],['ginger','sorrel'],['oreo','oreo'],['cookies (&|and) cream','oreo'],['cookie monster','oreo'],['cream cheese','cream'],['mascarpone','cream'],['biscoff','biscoff'],['speculoos','biscoff'],['sugar cookie','sugarcookie'],['shortbread','shortbread'],['matcha','matcha'],['\\bube\\b','ube'],['guava','guava'],['peach','peach'],['banana','banana'],['carrot','carrot'],['pecan','pecan'],['praline','caramel'],['caramel|carmel','caramel'],['cherr','cherry'],['cranberr','cranberry'],['blueberr','blueberry'],['raspberr','raspberry'],['framboise','raspberry'],['strawberr','strawberry'],['rhubarb','rhubarb'],['pistachio','pistachio'],['kataifi','kataifi'],['hazelnut','hazelnut'],['nutella','hazelnut'],['peanut','peanut'],['cashew','cashew'],['cardamom','cardamom'],['marshmallow|s.mores?\\b','marshmallow'],['espresso|tiramisu|coffee','coffee'],['champagne|mo[eë]t','champagne'],['custard|pudding','custard'],['pumpkin','pumpkin'],['apple','apple'],['lemon','lemon'],['orange','orange'],['coconut','coconut'],['chocolate|brownie','chocolate'],['cocoa','cocoa'],['toffee','toffee'],['\\bdates?\\b','date'],['nutmeg','nutmeg'],['cheddar','cheddar'],['mozzarella','mozzarella'],['parmesan','parmesan'],['bacon','bacon'],['poblano','poblano'],['pepperoni|pizza','pepperoni'],['everything','everything'],['caviar|\\bdill\\b','dill'],['parsley','parsley'],['garlic','garlic'],['black pepper|cracked pepper','pepper'],['egg yolk|\\begg\\b(?! ?nog)','egg'],['sprinkle','sprinkles'],['cinnamon','cinnamon'],['vanilla','vanilla'],['frosting|whipped','frosting'],['cookie','sugarcookie'],['berr','mixedberry'],['glaze|drizzle|icing','glaze']].map(function(k){return [new RegExp(k[0],'i'),k[1]]});
 var IMGK={cinnamon:1,vanilla:1,guava:1,cream:1,biscoff:1,apple:1,nutmeg:1,date:1,toffee:1,pumpkin:1,sugarcookie:1,sprinkles:1,pistachio:1,lemon:1,blueberry:1,orange:1,chocolate:1,ube:1,strawberry:1,coconut:1,raspberry:1,egg:1,parmesan:1,pepper:1,garlic:1,glaze:1,wheat:1,peach:1,banana:1,sweetpotato:1,carrot:1,pecan:1,cherry:1,cranberry:1,lime:1,matcha:1,oreo:1,marshmallow:1,peanut:1,hazelnut:1,cardamom:1,cheddar:1,mozzarella:1,bacon:1,poblano:1,pepperoni:1,everything:1,dill:1,coffee:1,brulee:1,custard:1,dragonfruit:1,champagne:1,sorrel:1,mixedberry:1,cocoa:1,nog:1,caramel:1,shortbread:1,frosting:1,oldbay:1,parsley:1,rhubarb:1,kataifi:1,cashew:1};
 var LABEL={cinnamon:'Cinnamon',vanilla:'Vanilla',guava:'Guava',cream:'Cream cheese',biscoff:'Biscoff',apple:'Apple',nutmeg:'Nutmeg',date:'Date',toffee:'Toffee',pumpkin:'Pumpkin',sugarcookie:'Cookie',sprinkles:'Sprinkles',pistachio:'Pistachio',lemon:'Lemon',blueberry:'Blueberry',orange:'Orange',chocolate:'Chocolate',ube:'Ube',strawberry:'Strawberry',coconut:'Coconut',raspberry:'Raspberry',egg:'Egg yolk',parmesan:'Parmesan',pepper:'Black pepper',garlic:'Garlic',glaze:'Glaze',wheat:'Dough',peach:'Peach',banana:'Banana',sweetpotato:'Sweet potato',carrot:'Carrot',pecan:'Pecan',cherry:'Cherry',cranberry:'Cranberry',lime:'Key lime',matcha:'Matcha',oreo:'Cookies & cream',marshmallow:'Marshmallow',peanut:'Peanut',hazelnut:'Hazelnut',cardamom:'Cardamom',cheddar:'Cheddar',mozzarella:'Mozzarella',bacon:'Bacon',poblano:'Poblano',pepperoni:'Pepperoni',everything:'Everything',dill:'Dill & caviar',coffee:'Espresso',brulee:'Cr\u00e8me br\u00fbl\u00e9e',custard:'Custard',dragonfruit:'Dragon fruit',champagne:'Champagne',sorrel:'Sorrel & ginger',mixedberry:'Berries',cocoa:'Cocoa',nog:'Eggnog',caramel:'Caramel',shortbread:'Shortbread',frosting:'Frosting',oldbay:'Old Bay',parsley:'Parsley',rhubarb:'Rhubarb',kataifi:'Kataifi',cashew:'Cashew',drizzle:'Glaze',cheese:'Parmesan',berry:'Berries'};
 function notesFor(it){var lines=String(it.desc||'').split(/\n+/).map(function(l){return l.trim()}).filter(Boolean);
@@ -286,12 +304,19 @@ var DAYS={
 // the pop-up's flavors come from Square category "Pop-up". Each Square category (Wednesday/Thursday/Saturday/Pop-up) fills its own section.
 // Example once set: POPUP={date:'2026-12-05',hours:'10 AM – 2 PM',place:'Venue name',addr:'Street, City'}
 var POPUP=null;
+// Event pages (e.g. /talea/) reuse this menu: only that event's day shows, with its own hero. After the event the page sends people home.
+var EVS={talea:{key:'Tal',end:'2026-12-22',day:{name:'Donutste x Talea',date:'2026-12-22',special:true,hours:'6 PM – 10 PM',place:'Talea Williamsburg',addr:'Talea Williamsburg, 87 Richardson St, Brooklyn, NY 11211'}}};
+var EV=(function(){var m=location.pathname.match(/^\/([a-z-]+)\/?$/);return m&&EVS[m[1]]?EVS[m[1]]:null})();
+if(EV){if(ymd(bakeryNow().d)>EV.end){location.replace('/');return}var _d={};_d[EV.key]=EV.day;DAYS=_d;document.body.classList.add('ev');evPage()}
 function dateFor(D){if(D.date){var q=D.date.split('-');return new Date(+q[0],q[1]-1,+q[2])}if(D.popup){if(!POPUP)return null;var p=POPUP.date.split('-');return new Date(+p[0],p[1]-1,+p[2])}return nextDate(D.dow,D.hours)}
 function hoursFor(D){return D.popup?(POPUP?POPUP.hours:''):D.hours}
 function addrFor(D){return D.popup?(POPUP?[POPUP.place,POPUP.addr].filter(Boolean).join(', '):''):D.addr}
 function endHM(h){var a=String(h||'').match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/gi);if(!a)return null;var m=a[a.length-1].match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/i);return (+m[1]%12+(/pm/i.test(m[3])?12:0))*60+(+(m[2]||0))}
 // Today stays the pickup date until today's pickup hours have ended.
-function nextDate(dow,hours){var n=new Date(),d=new Date();d.setHours(0,0,0,0);var k=(dow-d.getDay()+7)%7,e=endHM(hours);if(k===0&&!(e!=null&&n.getHours()*60+n.getMinutes()<e))k=7;d.setDate(d.getDate()+k);return d}
+// Bakery clock (New York time), so the date is right whatever the visitor's own time zone is.
+function bakeryNow(){try{var o={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(function(p){o[p.type]=+p.value});return {d:new Date(o.year,o.month-1,o.day),min:(o.hour%24)*60+o.minute}}catch(_){var n=new Date(),d=new Date();d.setHours(0,0,0,0);return {d:d,min:n.getHours()*60+n.getMinutes()}}}
+// With no hours posted yet, today stays until the end of the day (never rolls in the morning).
+function nextDate(dow,hours){var b=bakeryNow(),d=b.d;var k=(dow-d.getDay()+7)%7,e=endHM(hours);if(e==null)e=24*60;if(k===0&&!(b.min<e))k=7;d.setDate(d.getDate()+k);return d}
 function fmt(d){return d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}
 function short(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}
 var box={day:null,q:{}};
@@ -318,12 +343,12 @@ var drawn={};
 function render(){
   menu.innerHTML=Object.keys(DAYS).map(function(d){var D=DAYS[d],shown=ITEMS.filter(function(it){return it.days.indexOf(d)>=0}),dt=dateFor(D);
     var notes=[];shown.forEach(function(it){var n=notesFor(it);(/\bbox\b/i.test(it.name)?n:n.slice(0,1)).forEach(function(k){if(k!=='wheat'&&notes.indexOf(k)<0)notes.push(k)})});shown.forEach(function(it){notesFor(it).slice(1).forEach(function(k){if(notes.length<shown.length&&k!=='wheat'&&notes.indexOf(k)<0)notes.push(k)})});
-    var when=D.popup?(POPUP?'<b>'+fmt(dt)+'</b> &middot; '+POPUP.hours+'<br>'+[POPUP.place,POPUP.addr].filter(Boolean).join(' &middot; '):'The day and the place change every time.'):'Pickup <b>'+fmt(dt)+'</b> &middot; '+D.hours+'<br>Lake Mary';
+    var when=D.popup?(POPUP?'<b>'+fmt(dt)+'</b> &middot; '+POPUP.hours+'<br>'+[POPUP.place,POPUP.addr].filter(Boolean).join(' &middot; '):'The day and the place change every time.'):'Pickup <b>'+fmt(dt)+'</b> &middot; '+D.hours+'<br>'+(D.place?D.addr:'Lake Mary');
     var bot=shown.filter(function(x){return x.bottle});shown=shown.filter(function(x){return !x.bottle});var seenG={},rows=shown.filter(function(it){if(!it.group)return true;if(seenG[it.group])return false;seenG[it.group]=1;return true});
     var body=shown.length?rows.map(function(it,i){return it.group?boxRowHTML(it,shown.filter(function(x){return x.group===it.group}),i,d):rowHTML(it,i,d)}).join('')+(d==='Wed'&&!LIVE?'<p class="src">Preview: this week&rsquo;s Wednesday flyer. Every day loads live from Square at launch.</p>':''):
-      (LOADING?'<div class="empty">Loading this week&rsquo;s menu&hellip;</div>':'<div class="empty">'+(D.popup?(POPUP?'The pop-up menu posts soon.':'The next pop-up is being planned.'):'This week&rsquo;s '+D.name+' menu posts soon.')+(D.popup?'<small>Date, place and flavors appear here once it is set</small>':'')+'</div>');
+      (LOADING?'<div class="empty">Loading this week&rsquo;s menu&hellip;</div>':'<div class="empty">'+(D.popup?(POPUP?'The pop-up menu posts soon.':'The next pop-up is being planned.'):(D.place?'Pre-orders open soon.':'This week&rsquo;s '+D.name+' menu posts soon.'))+(D.popup?'<small>Date, place and flavors appear here once it is set</small>':'')+'</div>');
     if(bot.length)body+='<div class="bhd" id="bottles-'+d+'"><div class="kicker">Add a bottle</div><p>Our lattes and matchas, bottled fresh. Picked up with your box.</p></div>'+bot.map(function(it,i){return rowHTML(it,i,d)}).join('');
-    return '<section class="dsec" id="d-'+d+'"><div class="dhd"><div><div class="kicker">'+(D.popup?'Pop-up &middot; Dates &amp; places vary':'Pre-order &middot; '+D.name+' pickup')+'</div><h2>'+D.name+'<em>.</em></h2><p class="when">'+when+'</p></div>'+
+    return '<section class="dsec" id="d-'+d+'"><div class="dhd"><div><div class="kicker">'+(D.popup?'Pop-up &middot; Dates &amp; places vary':D.place?'Pre-order &middot; Pick up at the pop-up':'Pre-order &middot; '+D.name+' pickup')+'</div><h2>'+D.name+'<em>.</em></h2><p class="when">'+when+'</p></div>'+
       (notes.length?'<div class="sks">'+notes.map(function(k){return '<figure>'+svg(k,drawn[d]?'in':'')+'<figcaption>'+LABEL[k]+'</figcaption></figure>'}).join('')+'</div>':'')+'</div>'+body+'</section>'}).join('');
   menu.querySelectorAll('.item').forEach(function(el){function t(e){if(e.target.closest('button,a'))return;var o=el.classList.toggle('open');el.setAttribute('aria-expanded',o)}el.addEventListener('click',t);el.addEventListener('keydown',function(e){if(e.target!==el)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();t(e)}})});
   menu.querySelectorAll('.opt').forEach(function(b){b.addEventListener('click',function(){SEL[b.dataset.g]=b.dataset.n;render()})});
@@ -346,6 +371,19 @@ var dr=document.getElementById('drawer'),pn=document.getElementById('pn');
 function closeD(){dr.classList.remove('show')}
 dr.addEventListener('click',function(e){if(e.target.hasAttribute('data-close'))closeD()});
 function goHash(){var h=location.hash;if(/^#d-\w+$/.test(h)){var t=document.querySelector(h);if(t)setTimeout(function(){t.scrollIntoView()},50)}}
+function evPage(){document.title='Donutste x Talea · Dec 22 · Brooklyn';
+  var pill=document.querySelector('header .pill');if(pill)pill.setAttribute('href','#d-'+EV.key);
+  var f=function(src,name){return '<figure><img src="/talea/'+src+'.jpg" alt="'+name+'" loading="lazy"><figcaption>'+name+'</figcaption></figure>'};
+  document.querySelector('.hero > div').innerHTML='<div class="kicker">One night only &middot; Brooklyn</div>'+
+    '<h1>Donutste <span class="x">x</span> Talea<em>.</em></h1>'+
+    '<p class="lede">The most anticipated NYC pop-up of the holiday season. Pre-order your pastry box, then pick it up at Talea Williamsburg, NYC&rsquo;s first women-owned brewery. Stay for trivia.</p>'+
+    '<div class="evd"><span>Tuesday, Dec 22</span><span>Pop-up 6 PM</span><span>Trivia 7 PM</span><span>87 Richardson St, Brooklyn</span></div>'+
+    '<div class="evg">'+f('mimosa','Blood Orange Mimosa Donut')+f('caviar','Caviar &amp; Carrot Lox Bun')+f('tiramisu','Tiramisu Roll')+f('banana','Banana Pudding Glazed Doughssant')+'</div>'+
+    '<div class="evc"><a class="pill" href="#d-'+EV.key+'">Pre-order your box <i></i></a></div><div class="row" id="herorow"></div><nav class="jump" id="jump" aria-label="Menu days"></nav><div class="rule"></div>';
+  var b=document.createElement('section');b.className='evb wrap rv';
+  b.innerHTML='<div><img class="tw" src="/talea/tw-ink.png" alt="Talea Beer Co."><div class="kicker">The pairing</div><h2>Pair your pastry box with <em>seasonal flavors from Talea.</em></h2><p class="body">Two Talea winter pours to go with your box, served at the brewery.</p></div>'+
+    '<div class="ph"><figure><img src="/talea/fireside.jpg" alt="Talea Fireside Smoked Lager" loading="lazy"><figcaption>Fireside Smoked Lager</figcaption></figure><figure><img src="/talea/coldfront.jpg" alt="Talea Cold Front Porter" loading="lazy"><figcaption>Cold Front Porter</figcaption></figure></div>';
+  var mn=document.getElementById('menu');mn.parentNode.insertBefore(b,mn.nextSibling)}
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 var SQ=null,card=null;
 function loadSquare(){if(SQ)return SQ;SQ=fetch('/api/config').then(function(r){return r.json()}).then(function(c){if(!c.applicationId)throw new Error('cfg');return new Promise(function(ok,no){var sc=document.createElement('script');sc.src=c.env==='sandbox'?'https://sandbox.web.squarecdn.com/v1/square.js':'https://web.squarecdn.com/v1/square.js';sc.onload=function(){ok(window.Square.payments(c.applicationId,c.locationId))};sc.onerror=no;document.head.appendChild(sc)})});SQ.catch(function(){SQ=null});return SQ}
@@ -394,8 +432,8 @@ function loadMenu(first){return fetch('/api/menu'+(first?'':'?r='+Date.now())).t
   if(!first&&sig===MSIG)return;MSIG=sig;
   ITEMS=m.items||[];var H=m.hours||{};
   // Days come from Square: any weekday with pickup hours or a day category with items gets its own section.
-  if(m.days&&m.days.length){var ND={};m.days.forEach(function(x){ND[x.key]=x.popup?{name:x.name,popup:true}:{name:x.name,dow:x.dow,date:x.date,special:x.special,hours:H[x.key]||'Pickup hours posted soon',addr:m.address||''}});DAYS=ND;jumpUI()}
-  else Object.keys(DAYS).forEach(function(k){if(!DAYS[k].popup){DAYS[k].hours=H[k]||'Pickup hours posted soon';if(m.address)DAYS[k].addr=m.address}});
+  if(m.days&&m.days.length){var ND={};m.days.forEach(function(x){if(EV?x.key!==EV.key:x.page)return;ND[x.key]=x.popup?{name:x.name,popup:true}:{name:x.name,dow:x.dow,date:x.date,special:x.special,hours:H[x.key]||'Pickup hours posted soon',place:x.place,addr:x.addr?[x.place,x.addr].filter(Boolean).join(', '):(m.address||'')}});if(EV&&!ND[EV.key]){ND[EV.key]=EV.day}if(Object.keys(ND).length){DAYS=ND;jumpUI()}}
+  else if(!EV)Object.keys(DAYS).forEach(function(k){if(!DAYS[k].popup){DAYS[k].hours=H[k]||'Pickup hours posted soon';if(m.address)DAYS[k].addr=m.address}});
   POPUP=m.popup||null;LOADING=false;render();if(first)goHash()}).catch(function(){if(first){LOADING=false;render()}})}
 if(LIVE){loadMenu(true);var lastChk=Date.now();
   function recheck(){if(document.visibilityState!=='visible'||Date.now()-lastChk<60e3)return;lastChk=Date.now();loadMenu(false)}

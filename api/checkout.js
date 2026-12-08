@@ -24,7 +24,7 @@ module.exports = async (req, res) => {
     // The date must be a real upcoming pickup day (matching the weekday, or the pop-up date).
     // Today still counts until that day's pickup hours have ended.
     const today = todayIn(tz), nowHM = nowIn(tz);
-    const endToday = D.popup ? popup.end || endOfHours(popup.hours) : endOfHours(menu.hours[day]);
+    const endToday = D.popup ? popup.end || endOfHours(popup.hours) : (endOfHours(menu.hours[day]) || '24:00'); // no hours posted = open until end of day
     if (date < today || (date === today && !(endToday && nowHM < endToday))) return send(res, 400, { error: 'That pickup day has closed for orders. Please choose the next one.' });
     const [y, m, d] = date.split('-').map(Number);
     const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
@@ -61,7 +61,7 @@ module.exports = async (req, res) => {
           type: 'PICKUP', state: 'PROPOSED',
           pickup_details: {
             schedule_type: 'SCHEDULED', pickup_at: pickupAt,
-            note: 'Pickup ' + D.name + ' ' + date + (D.popup && popup.place ? ' at ' + popup.place : ''),
+            note: 'Pickup ' + D.name + ' ' + date + (D.popup && popup.place ? ' at ' + popup.place : D.place ? ' at ' + D.place : ''),
             recipient: { display_name: String(name).slice(0, 255), email_address: String(email).slice(0, 255), phone_number: String(phone).slice(0, 32) },
           },
         }],
@@ -77,7 +77,7 @@ module.exports = async (req, res) => {
         await sendMail(email, 'Your Donutste order · pickup ' + dateLabel, orderEmail({
           name, dayName: D.popup ? 'at the pop-up' : D.name, dateLabel,
           hours: D.popup ? (popup.hours || '') : (menu.hours[day] || ''),
-          addr: D.popup ? (popup.addr || '') : (menu.address || ''),
+          addr: D.popup ? (popup.addr || '') : D.addr ? [D.place, D.addr].filter(Boolean).join(', ') : (menu.address || ''),
           lines: (o.line_items || []).map((l) => ({ qty: l.quantity, name: l.name, amount: Number(l.gross_sales_money.amount) / 100 })),
           total: Number(o.total_money.amount) / 100,
           discountName: disc0 && disc0.name, discountOff: Number((o.total_discount_money || {}).amount || 0) / 100, receiptUrl,
