@@ -61,7 +61,7 @@ p.body{color:var(--soft);max-width:44ch;font-size:clamp(15px,1.15vw,17px)}
 .bhd{margin:clamp(34px,4vw,56px) 0 6px;padding-top:22px;border-top:1px solid var(--hair)}.bhd p{margin:8px 0 0;color:var(--soft);font-size:14px}
 .item .days{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .item .days span{font-size:10px;letter-spacing:.2em;text-transform:uppercase;border:1px solid var(--hair);border-radius:999px;padding:4px 10px;color:var(--soft)}
-.item .tag{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--pink);border-color:#FBC3D5!important}
+.item .tag.pb{color:#2F7A45;border-color:#B9DCC2!important;display:inline-flex;align-items:center;gap:6px;margin-right:6px}.item .tag{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--pink);border-color:#FBC3D5!important}
 .item .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s cubic-bezier(.6,.1,.2,1)}
 .item.open .more{grid-template-rows:1fr}
 .item .more>div{overflow:hidden}
@@ -311,6 +311,9 @@ if(EV){if(ymd(bakeryNow().d)>EV.end){location.replace('/');return}var _d={};_d[E
 function dateFor(D){if(D.date){var q=D.date.split('-');return new Date(+q[0],q[1]-1,+q[2])}if(D.popup){if(!POPUP)return null;var p=POPUP.date.split('-');return new Date(+p[0],p[1]-1,+p[2])}return nextDate(D.dow,D.hours)}
 function hoursFor(D){return D.popup?(POPUP?POPUP.hours:''):D.hours}
 function addrFor(D){return D.popup?(POPUP?[POPUP.place,POPUP.addr].filter(Boolean).join(', '):''):D.addr}
+// Plant-based unless Square says otherwise (e.g. "(contains dairy & meat)" in the name, or "contains meat/dairy" / "not plant-based" in the description).
+function isPlant(it){return !/contains[^.()]*\b(meat|dairy|milk|eggs?|bacon|pork|chicken|fish)\b|not plant[- ]?based|non[- ]?plant/i.test([it.name,it.tag,it.desc].join(' '))}
+var LEAF='<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M13.5 2.5C7 2.5 3 5.5 3 10c0 1.2.4 2.3 1 3.2C5.5 9.5 8 7.5 10.5 6.5 8.2 8 6.2 10.3 5 13.9c.8.4 1.6.6 2.5.6 4.3 0 6-4.6 6-12z" fill="currentColor"/></svg>';
 function endHM(h){var a=String(h||'').match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/gi);if(!a)return null;var m=a[a.length-1].match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/i);return (+m[1]%12+(/pm/i.test(m[3])?12:0))*60+(+(m[2]||0))}
 // Today stays the pickup date until today's pickup hours have ended.
 // Bakery clock (New York time), so the date is right whatever the visitor's own time zone is.
@@ -327,7 +330,7 @@ function boxItems(){return ITEMS.filter(function(it){return box.q[it.name]&&it.d
 function boxTotal(){var t=0;boxItems().forEach(function(it){t+=(box.q[it.name]||0)*it.price});return t}
 function ctl(it,d){if(it.soldOut)return '<span class="add" style="opacity:.45;cursor:default">Sold out</span>';var q=box.day===d?(box.q[it.name]||0):0;return q?'<span class="step" data-d="'+d+'" data-n="'+it.name+'"><button type="button" data-a="-1" aria-label="Remove one">&minus;</button><span>'+q+'</span><button type="button" data-a="1" aria-label="Add one">+</button></span>':'<button type="button" class="add" data-d="'+d+'" data-n="'+it.name+'">Add</button>'}
 function rowHTML(it,i,d){var n=notesFor(it);
-  return '<article class="item in" tabindex="0" aria-expanded="false"><div class="top"><span class="no">'+String(i+1).padStart(2,'0')+'</span><div><h3>'+it.name+'</h3><div class="notes">'+n.map(function(k){return LABEL[k]}).join(' &middot; ')+'</div>'+(it.desc&&!/\bbox\b/i.test(it.name)?'<p class="desc">'+String(it.desc).replace(/\n+/g,' ')+'</p>':'')+(it.tag?'<div class="days"><span class="tag">'+it.tag+'</span></div>':'')+'</div>'+
+  return '<article class="item in" tabindex="0" aria-expanded="false"><div class="top"><span class="no">'+String(i+1).padStart(2,'0')+'</span><div><h3>'+it.name+'</h3><div class="notes">'+n.map(function(k){return LABEL[k]}).join(' &middot; ')+'</div>'+(it.desc&&!/\bbox\b/i.test(it.name)?'<p class="desc">'+String(it.desc).replace(/\n+/g,' ')+'</p>':'')+((it.tag||isPlant(it))?'<div class="days">'+(isPlant(it)?'<span class="tag pb">'+LEAF+'Plant-based</span>':'')+(it.tag?'<span class="tag">'+it.tag+'</span>':'')+'</div>':'')+'</div>'+
   '<div class="rt"><div class="mini">'+n.map(function(k){return svg(k)}).join('')+'</div><span class="price">'+money(it.price)+'</span><span class="c">'+ctl(it,d)+'</span></div></div>'+
   '<div class="more"><div><div class="inner"><div class="art">'+(it.img?'<img src="'+it.img+'" alt="'+it.name+'" loading="lazy">':'<div class="big">'+n.map(function(k){return svg(k,'in')}).join('')+'</div>')+'</div>'+
   '<div class="txt">'+(/\bbox\b/i.test(it.name)?'<h4>The flavor</h4><p>'+String(it.desc||'').replace(/\n+/g,'<br>')+'</p>':'')+'<h4>Notes</h4><ul>'+n.map(function(k){return '<li>'+LABEL[k]+'</li>'}).join('')+'</ul>'+(it.chef?'<h4>Chef&rsquo;s note</h4><p class="chef">'+it.chef+'</p>':'')+(it.soldOut?'':'<button type="button" class="pill big add2" data-d="'+d+'" data-n="'+it.name+'">Add to box <i></i></button>')+'</div></div></div></div></article>'}

@@ -3,6 +3,18 @@
 (function () {
   var h = document.querySelector('header'), bar = h && h.querySelector('.bar'), nav = h && h.querySelector('nav');
   if (!bar || !nav) return;
+  // Event tab (e.g. Donutste x Talea) right after Menu, shown until the event day ends (New York time).
+  (function () {
+    var EV = [{ href: '/talea/', label: 'Donutste x Talea', end: '2026-12-22' }], today;
+    try { today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()); } catch (_) { today = new Date().toISOString().slice(0, 10); }
+    var menuA = nav.querySelector('a[href="/menu/"]');
+    EV.forEach(function (e) {
+      if (today > e.end || nav.querySelector('a[href="' + e.href + '"]')) return;
+      var a = document.createElement('a'); a.href = e.href; a.textContent = e.label;
+      if (location.pathname.indexOf(e.href) === 0) { a.className = 'on'; if (menuA) menuA.classList.remove('on'); }
+      if (menuA) menuA.after(a); else nav.prepend(a);
+    });
+  })();
   var st = document.createElement('style');
   st.textContent =
     '.mnav-btn{display:none;align-items:center;justify-content:center;gap:8px;height:44px;min-width:44px;padding:0 16px;border-radius:999px;border:0;background:#FB5588;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);font:600 12px/1 var(--body,system-ui);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;margin-left:10px;flex:none}' +
