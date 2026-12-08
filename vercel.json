@@ -38,12 +38,8 @@
   ],
   "rewrites": [
     {
-      "source": "/talea",
-      "destination": "/menu/index.html"
-    },
-    {
       "source": "/talea/",
-      "destination": "/menu/index.html"
+      "destination": "/menu/"
     }
   ]
 }
