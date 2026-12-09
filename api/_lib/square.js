@@ -45,7 +45,7 @@ const DAYS = [
   // One-night event with its own page (/talea/). Square category with "Talea" in its name (e.g. "Talea Pop-Up").
   // Shows through Dec 22, 2026, then disappears from the site on its own. Pickup at the event, from 6 PM.
   // A pickup window in an item description (e.g. "6pm - 10pm") overrides the hours below.
-  { key: 'Tal', name: 'Donutste x Talea', special: true, page: '/talea/', match: /talea/i, hours: '6 PM – 10 PM',
+  { key: 'Tal', name: 'Donutste x Talea', special: true, atPopupLoc: true, page: '/talea/', match: /talea/i, hours: '6 PM – 10 PM',
     place: 'Talea Williamsburg', addr: '87 Richardson St, Brooklyn, NY 11211', dateFor: () => '2026-12-22' },
 ];
 async function listAll(types) {
@@ -125,7 +125,7 @@ async function getMenu(debug) {
     if (!days.length) { if (debug && d.ecom_visibility === 'VISIBLE') (globalThis.__nod = globalThis.__nod || []).push(d.name + ' [' + catIds.map((c) => cats[c]).join(', ') + ']'); return; }
     // Sold out comes from the location the item is sold at: pop-up-only items read the pop-up location,
     // everything else reads the main location.
-    const soldLoc = PID !== L.id && days.length && days.every((k) => k === 'Pop') ? PID : L.id;
+    const soldLoc = PID !== L.id && days.length && days.every((k) => k === 'Pop' || (DAYS.find((x) => x.key === k) || {}).atPopupLoc) ? PID : L.id;
     const vars = (d.variations || []).filter((v) => !v.is_deleted && here(v)).map((v) => {
       const vd = v.item_variation_data || {};
       const ov = (vd.location_overrides || []).find((x) => x.location_id === soldLoc) || {};
@@ -229,7 +229,7 @@ async function getMenu(debug) {
     timezone: L.timezone || 'America/New_York',
     address: [a.address_line_1, a.address_line_2, a.locality].filter(Boolean).join(', '),
     days: DAYS.filter((d) => d.special ? (special[d.key] && items.some((i) => i.days.includes(d.key))) : (d.popup || hours[d.key] || items.some((i) => i.days.includes(d.key))))
-      .map(({ key, name, dow, popup, special: sp, page, place, addr }) => ({ key, name, dow, popup: !!popup, special: !!sp, date: sp ? special[key] : undefined, page, place, addr }))
+      .map(({ key, name, dow, popup, special: sp, page, place, addr, atPopupLoc }) => ({ key, name, dow, popup: !!popup, special: !!sp, date: sp ? special[key] : undefined, page, place, addr, atPopupLoc: !!atPopupLoc }))
       .sort((a, b) => b.special - a.special),
   };
 }

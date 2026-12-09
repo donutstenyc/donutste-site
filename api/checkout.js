@@ -45,7 +45,7 @@ module.exports = async (req, res) => {
     // Same-day order after the start time: pick up as soon as possible (now + 15 min), still within the hours.
     if (date === today && start <= nowHM) { const t = new Date(Date.now() + 15 * 60e3); start = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(t); }
     const pickupAt = zonedISO(date, start, tz);
-    const LOC = D.popup ? POPUP_LOCATION_ID() : LOCATION_ID();
+    const LOC = D.popup || D.atPopupLoc ? POPUP_LOCATION_ID() : LOCATION_ID();
 
     let disc = null;
     if (code) { disc = await findDiscount(code, LOC); if (!disc) return send(res, 400, { error: 'That discount code isn’t valid.' }); }
