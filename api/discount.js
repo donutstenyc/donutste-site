@@ -11,7 +11,7 @@ module.exports = async (req, res) => {
     if (code) { d = await findDiscount(code, LOC); if (!d) return send(res, 404, { error: 'That code isn’t valid.' }); }
     const items = (Array.isArray(lines) ? lines : []).filter((l) => l && l.varId && Number(l.qty) > 0).slice(0, 40);
     const j = await sq('/v2/orders/calculate', { method: 'POST', body: { order: {
-      location_id: LOC,
+      location_id: LOC, pricing_options: { auto_apply_taxes: true },
       line_items: items.map((l) => ({ catalog_object_id: String(l.varId), quantity: String(Math.floor(Math.min(50, l.qty))) })),
       discounts: d ? [{ catalog_object_id: d.id, scope: 'ORDER' }] : undefined,
     } } });

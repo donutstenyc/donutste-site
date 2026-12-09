@@ -52,7 +52,7 @@ module.exports = async (req, res) => {
     const order = await sq('/v2/orders', { method: 'POST', body: {
       idempotency_key: uid(),
       order: {
-        location_id: LOC,
+        location_id: LOC, pricing_options: { auto_apply_taxes: true },
         reference_id: 'web-' + date,
         source: { name: 'donutste.com' },
         line_items: items.map((l) => ({ catalog_object_id: l.varId, quantity: String(Math.floor(l.qty)) })),
