@@ -380,8 +380,8 @@ function evPage(){document.title='Donutste x Talea · Dec 22 · Brooklyn';
   var f=function(src,name){return '<figure><img src="/talea/'+src+'.jpg" alt="'+name+'" loading="lazy"><figcaption>'+name+'</figcaption></figure>'};
   document.querySelector('.hero > div').innerHTML='<div class="kicker">One night only &middot; Brooklyn</div>'+
     '<h1>Donutste <span class="x">x</span> Talea<em>.</em></h1>'+
-    '<p class="lede">The most anticipated NYC pop-up of the holiday season. Pre-order your pastry box, then pick it up at Talea Williamsburg, NYC&rsquo;s first women-owned brewery. Stay for trivia.</p>'+
-    '<div class="evd"><span>Tuesday, Dec 22</span><span>Pop-up 6 PM</span><span>Trivia 7 PM</span><span>87 Richardson St, Brooklyn</span></div>'+
+    '<p class="lede">The most anticipated NYC pop-up of the holiday season. Pre-order your pastry box, then pick it up at Talea Williamsburg, NYC&rsquo;s first women-owned brewery.</p>'+
+    '<div class="evd"><span>Tuesday, Dec 22</span><span>Pop-up 6 PM</span><span>87 Richardson St, Brooklyn</span></div>'+
     '<div class="evg">'+f('mimosa','Blood Orange Mimosa Donut')+f('caviar','Caviar &amp; Carrot Lox Bun')+f('tiramisu','Tiramisu Roll')+f('banana','Banana Pudding Glazed Doughssant')+'</div>'+
     '<div class="evc"><a class="pill" href="#d-'+EV.key+'">Pre-order your box <i></i></a></div><div class="row" id="herorow"></div><nav class="jump" id="jump" aria-label="Menu days"></nav><div class="rule"></div>';
   var b=document.createElement('section');b.className='evb wrap rv';
@@ -394,7 +394,7 @@ function loadSquare(){if(SQ)return SQ;SQ=fetch('/api/config').then(function(r){r
 document.getElementById('cobtn').addEventListener('click',function(e){e.preventDefault();var D=DAYS[box.day],dt=dateFor(D);
   pn.innerHTML='<button class="x" type="button" data-close aria-label="Close">&times;</button><div class="kicker">Checkout</div><h3>Your box</h3>'+
   '<div class="pick"><b>Pickup '+fmt(dt)+'</b><span>'+hoursFor(D)+' &middot; '+addrFor(D)+'</span></div>'+
-  '<ul class="lines">'+boxItems().map(function(it){return '<li><span>'+box.q[it.name]+' &times; '+it.name+'</span><span>'+money(box.q[it.name]*it.price)+'</span></li>'}).join('')+'<li class="dl" id="dline" style="display:none"></li><li class="t"><span>Total</span><span id="ctot">'+money(boxTotal())+'</span></li></ul>'+
+  '<ul class="lines">'+boxItems().map(function(it){return '<li><span>'+box.q[it.name]+' &times; '+it.name+'</span><span>'+money(box.q[it.name]*it.price)+'</span></li>'}).join('')+'<li class="dl" id="dline" style="display:none"></li><li id="txline" style="display:none"><span>Tax</span><span id="ctax"></span></li><li class="t"><span>Total</span><span id="ctot">'+money(boxTotal())+'</span></li></ul>'+
   '<div class="code"><input id="ccode" placeholder="Discount code" autocomplete="off" aria-label="Discount code"><button type="button" id="capply">Apply</button></div><p id="cmsg" style="font-size:12px;margin:-8px 0 0;color:var(--soft);min-height:1em"></p>'+
   '<label>Name<input autocomplete="name" id="cn"></label><label>Email<input type="email" autocomplete="email" id="ce"></label><label>Phone<input type="tel" autocomplete="tel" id="cp"></label>'+
   '<div class="meth" role="tablist"><button type="button" class="on" data-m="card">Card</button><button type="button" data-m="gift">Donutste gift card</button></div><div class="card" id="cardbox">'+(LIVE?'Loading secure card form&hellip;':'Square secure card form appears here on donutste.com')+'</div><div class="card" id="giftbox" style="display:none"></div><p class="err" id="cerr" style="color:#B3261E;font-size:13px;margin:0;min-height:1em"></p>'+
@@ -407,11 +407,14 @@ document.getElementById('cobtn').addEventListener('click',function(e){e.preventD
   var payBtn=document.getElementById('pay'),err=document.getElementById('cerr');
   function lines(){return boxItems().map(function(it){return {varId:it.varId,qty:box.q[it.name]}})}
   document.getElementById('capply').addEventListener('click',function(){var c=document.getElementById('ccode').value.trim(),cm=document.getElementById('cmsg'),dl=document.getElementById('dline');
-    if(!c){code='';total=boxTotal();dl.style.display='none';document.getElementById('ctot').textContent=money(total);payBtn.firstChild.nodeValue='Pay '+money(total)+' ';cm.textContent='';return}
+    if(!c){code='';total=baseTotal;showTax(baseTax);dl.style.display='none';document.getElementById('ctot').textContent=money(total);payBtn.firstChild.nodeValue='Pay '+money(total)+' ';cm.textContent='';return}
     if(!LIVE){cm.textContent='Codes are checked with Square on donutste.com.';return}
     cm.textContent='Checking…';fetch('/api/discount',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c,day:box.day,lines:lines()})}).then(function(r){return r.json().then(function(j){if(!r.ok||!j.ok)throw j;
-      code=c;total=j.total;dl.style.display='';dl.innerHTML='<span>'+j.name+'</span><span>&minus;'+money(j.off)+'</span>';document.getElementById('ctot').textContent=money(total);setFree();cm.textContent='Code applied.'})})
-    .catch(function(j){code='';total=boxTotal();dl.style.display='none';document.getElementById('ctot').textContent=money(total);setFree();cm.textContent=(j&&j.error)||'That code isn’t valid.'})});
+      code=c;total=j.total;showTax(j.tax);dl.style.display='';dl.innerHTML='<span>'+j.name+'</span><span>&minus;'+money(j.off)+'</span>';document.getElementById('ctot').textContent=money(total);setFree();cm.textContent='Code applied.'})})
+    .catch(function(j){code='';total=baseTotal;showTax(baseTax);dl.style.display='none';document.getElementById('ctot').textContent=money(total);setFree();cm.textContent=(j&&j.error)||'That code isn’t valid.'})});
+  var baseTotal=boxTotal(),baseTax=0;
+  function showTax(t){var tl=document.getElementById('txline');if(!tl)return;tl.style.display=t>0?'':'none';document.getElementById('ctax').textContent=money(t||0)}
+  if(LIVE)fetch('/api/discount',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:'',day:box.day,lines:lines()})}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok||code)return;baseTotal=j.total;baseTax=j.tax||0;total=baseTotal;showTax(baseTax);document.getElementById('ctot').textContent=money(total);setFree()}).catch(function(){});
   function setFree(){var free=total<=0;pn.querySelector('.meth').style.display=free?'none':'';document.getElementById('cardbox').style.display=free||meth!=='card'?'none':'';document.getElementById('giftbox').style.display=!free&&meth==='gift'?'':'none';payBtn.firstChild.nodeValue=free?'Place order ':'Pay '+money(total)+' '}
   payBtn.addEventListener('click',function(){
     var nm=document.getElementById('cn').value.trim(),em=document.getElementById('ce').value.trim(),ph=document.getElementById('cp').value.trim();
