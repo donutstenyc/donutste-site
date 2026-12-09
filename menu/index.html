@@ -306,7 +306,7 @@ var DAYS={
 var POPUP=null;
 // Event pages (e.g. /talea/) reuse this menu: only that event's day shows, with its own hero. After the event the page sends people home.
 var EVS={talea:{key:'Tal',end:'2026-12-22',day:{name:'Donutste x Talea',date:'2026-12-22',special:true,hours:'6 PM – 10 PM',place:'Talea Williamsburg',addr:'Talea Williamsburg, 87 Richardson St, Brooklyn, NY 11211'}}};
-var EV=(function(){var m=location.pathname.match(/^\/([a-z-]+)\/?$/);return m&&EVS[m[1]]?EVS[m[1]]:null})();
+var EV=(function(){var m=location.pathname.match(/^\/([a-z-]+)(?:\/order)?\/?$/);return m&&EVS[m[1]]?EVS[m[1]]:null})();
 if(EV){if(ymd(bakeryNow().d)>EV.end){location.replace('/');return}var _d={};_d[EV.key]=EV.day;DAYS=_d;document.body.classList.add('ev');evPage()}
 function dateFor(D){if(D.date){var q=D.date.split('-');return new Date(+q[0],q[1]-1,+q[2])}if(D.popup){if(!POPUP)return null;var p=POPUP.date.split('-');return new Date(+p[0],p[1]-1,+p[2])}return nextDate(D.dow,D.hours)}
 function hoursFor(D){return D.popup?(POPUP?POPUP.hours:''):D.hours}

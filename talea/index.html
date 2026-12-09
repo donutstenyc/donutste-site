@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Donutste x Talea · Dec 22 pop-up</title>
+<meta name="claude:search" content="Preview of an event page for a Donutste x Talea holiday pop-up in Williamsburg, Brooklyn. Visitors scroll as the four pastries drop into a pink box beside Talea beers, then ride a subway-style timeline of the chefs' story with press clippings, and pre-order. Pink, cream and deep plum, elegant serif headlines, large food photos.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Michelin-calm, warm, celebratory; few words, big food.
+   IDEA: the pink Donutste pastry box, filled one pastry at a time, then paired with a Talea pour.
+   PICTURE: real pastry photos dropping into an open pink box; beers sliding in beside it.
+   COLOUR and TYPE: Donutste cream + pink, each pastry brings its own colour field; Instrument Serif + DM Sans.
+   LAYOUT: hero, three scroll ideas, chefs, story, press, order + details, footer. */
+:root{color-scheme:light;--cream:#FBF3EA;--pink:#FB5588;--ink:#22121A;--plum:#3A1426;--soft:#F7C9D6;--muted:#6E5A62}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.02;margin:0;text-wrap:balance}
+em{font-family:"Instrument Serif",Georgia,serif;font-style:italic}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,18px)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 26px;border-radius:999px;background:var(--pink);color:#fff;text-decoration:none;font-weight:700;letter-spacing:.01em;white-space:nowrap;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.tagp{position:absolute;z-index:6;left:max(5vw,18px);top:84px;font-size:13px;font-weight:700;background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+
+/* top bar */
+.top{position:fixed;inset:0 0 auto;z-index:20;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 max(4vw,14px);background:rgba(251,243,234,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(34,18,26,.08)}
+.lock{display:flex;align-items:center;gap:12px;font-family:"Instrument Serif",serif;font-size:22px}
+.lock img{height:48px;width:auto}
+.lock .tw{height:28px}
+.top .btn{min-height:40px;padding:0 18px;font-size:14px}
+
+/* hero */
+.hero{min-height:100svh;padding:110px 0 60px;display:grid;align-items:center;background:radial-gradient(120% 80% at 80% 40%,#FDE3EA 0,var(--cream) 60%)}
+.hg{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+.kick{font-weight:700;color:var(--pink);font-size:15px;margin-bottom:18px}
+.hero h1{font-size:clamp(56px,9vw,128px);letter-spacing:-.01em}
+.hero h1 i{color:var(--pink)}
+.lede{font-size:clamp(28px,3.2vw,42px);max-width:22ch;margin:22px 0 28px;font-family:"Instrument Serif",serif;line-height:1.25}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,max-content));gap:10px 28px;margin:0 0 30px;padding:18px 0;border-top:1px solid rgba(34,18,26,.15);border-bottom:1px solid rgba(34,18,26,.15);font-size:15px}
+.facts{font-size:18px}.facts b{display:block;font-size:13px;color:var(--muted);font-weight:500}
+.hpic{position:relative;aspect-ratio:1/1.05}
+.hpic .ring{position:absolute;inset:6% 4% 10% 8%;border-radius:50%;background:var(--pink)}
+.hpic .ring::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:1.5px solid var(--pink);opacity:.45}
+.hpic img{position:absolute;filter:drop-shadow(0 30px 34px rgba(60,10,30,.35))}
+.hpic .m{width:78%;left:12%;top:22%;animation:bob 6s ease-in-out infinite}
+.hpic .f{width:30%;right:-2%;bottom:0}
+@keyframes bob{50%{transform:translateY(-12px) rotate(-2deg)}}
+
+/* idea intros */
+.intro{padding:clamp(70px,10vw,130px) 0 40px;text-align:center}
+.intro .kick{margin-bottom:10px}
+.intro h2{font-size:clamp(40px,6vw,76px)}
+.intro p{max-width:52ch;margin:16px auto 0;color:var(--muted)}
+
+/* IDEA 1: build the box */
+.pin{position:relative}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:4vw;padding:80px max(5vw,18px) 40px;transition:background-color .6s,color .6s}
+.copy{position:relative;height:360px}
+.say{position:absolute;inset:0;opacity:0;transform:translateY(24px);transition:opacity .5s,transform .5s}
+.say.on{opacity:1;transform:none}
+.say small{display:block;font-weight:700;font-size:14px;margin-bottom:12px;opacity:.85}
+.say h3{font-size:clamp(48px,7vw,104px)}
+.say p{max-width:30ch;font-size:17px;margin:18px 0 0;opacity:.9}
+.say .btn{margin-top:24px;background:#fff;color:var(--pink)}
+.boxwrap{position:relative;width:min(100%,62vh,560px);aspect-ratio:1;justify-self:center}
+.box{position:absolute;inset:0;border-radius:14px;background:#F38DAA;box-shadow:0 40px 60px -20px rgba(0,0,0,.45),inset 0 0 0 10px #F9A9BF;padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cell{position:relative;border-radius:8px;background:#E4789A;box-shadow:inset 0 6px 14px rgba(0,0,0,.18);overflow:visible}
+.cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:8px;box-shadow:0 18px 24px -10px rgba(0,0,0,.5);will-change:transform}
+.lid{position:absolute;inset:-6px;border-radius:16px;background:var(--pink);display:grid;place-items:center;box-shadow:0 40px 60px -20px rgba(0,0,0,.5);will-change:transform}
+.lid img{width:46%}
+.lid span{position:absolute;bottom:9%;font-family:"Instrument Serif",serif;font-size:clamp(18px,2.4vw,28px);color:#fff}
+.beer{position:absolute;bottom:-4%;width:36%;filter:drop-shadow(0 24px 24px rgba(0,0,0,.45));will-change:transform}
+.beer{z-index:4}.beer.a{right:12%;width:32%;bottom:4%}.beer.b{right:-10%;width:40%;bottom:-2%}
+.dots{position:absolute;left:max(5vw,18px);bottom:28px;display:flex;gap:8px}
+.dots i{width:30px;height:3px;border-radius:2px;background:currentColor;opacity:.25;transition:opacity .3s}
+.dots i.on{opacity:1}
+
+/* IDEA 2: tower */
+.tower .stage{background:var(--plum);color:#FBE7EE;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.tw2{position:relative;height:min(78svh,720px);width:min(100%,420px);justify-self:center}
+.disc{position:absolute;left:50%;width:min(44%,190px);aspect-ratio:1;margin-left:calc(min(44%,190px)/-2);border-radius:50%;overflow:hidden;box-shadow:0 22px 30px -12px rgba(0,0,0,.7),0 0 0 4px #FBE7EE;will-change:transform,opacity}
+.disc img{width:100%;height:100%;object-fit:cover}
+.lab{position:absolute;font-family:"Instrument Serif",serif;font-size:clamp(18px,2vw,24px);white-space:nowrap;opacity:0;transition:opacity .4s}
+.lab.on{opacity:1}
+.pour{position:absolute;left:50%;width:min(34%,150px);margin-left:calc(min(34%,150px)/-2);top:0;filter:drop-shadow(0 20px 20px rgba(0,0,0,.5));will-change:transform,opacity}
+.tower h3{font-size:clamp(44px,6vw,88px)}
+.tower .copy p{max-width:34ch;opacity:.85}
+
+/* IDEA 3: pour & pair */
+.pairs{display:grid;gap:clamp(50px,8vw,110px);padding-block:30px clamp(80px,10vw,140px)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center}
+.pr:nth-child(even) .duo{order:2}
+.duo{position:relative;aspect-ratio:1.25;border-radius:22px;overflow:hidden}
+.duo .bg{position:absolute;inset:0}
+.duo .ps{position:absolute;left:8%;top:12%;width:56%;aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 24px 30px -14px rgba(0,0,0,.55);transform:translateX(-30px);opacity:0;transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity 1s}
+.duo .bc{position:absolute;right:6%;bottom:4%;height:84%;width:auto;filter:drop-shadow(0 20px 20px rgba(0,0,0,.4));transform:translateX(60px);opacity:0;transition:transform 1s .25s cubic-bezier(.2,.8,.2,1),opacity 1s .25s}
+.pr.in .ps,.pr.in .bc{transform:none;opacity:1}
+.pr h3{font-size:clamp(36px,4.6vw,60px)}
+.pr .with{color:var(--pink);font-weight:700;font-size:14px;margin:14px 0 6px}
+.pr p{color:var(--muted);max-width:40ch;margin:0}
+.note{font-size:13px;color:var(--muted);text-align:center;margin-top:-40px;padding-bottom:60px}
+
+/* chefs */
+.chefs{background:var(--pink);color:#fff}
+.cg{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,80px);align-items:center;padding-block:clamp(70px,9vw,130px)}
+.cg img{object-position:50% 20%;border-radius:220px 220px 20px 20px;aspect-ratio:.78;object-fit:cover;width:100%;box-shadow:0 40px 60px -30px rgba(60,0,20,.6)}
+.cg h2{font-size:clamp(44px,6vw,84px)}
+.cg p{font-size:18px;max-width:46ch}
+.cg .sig{font-family:"Instrument Serif",serif;font-style:italic;font-size:26px;margin-top:18px}
+
+/* story */
+.story{padding:clamp(70px,9vw,130px) 0}
+.story>.wrap>h2{font-size:clamp(44px,6vw,84px);text-align:center;margin-bottom:12px}
+.story .sub{text-align:center;color:var(--muted);max-width:50ch;margin:0 auto 60px}
+.ch{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,48px);align-items:center;padding:42px 0;border-top:1px solid rgba(34,18,26,.12)}
+.ch .yr{font-family:"Instrument Serif",serif;font-size:28px;color:var(--pink)}
+.ch h3{font-size:clamp(32px,3.6vw,48px);margin-bottom:12px}
+.ch p{margin:0 0 10px;color:#4a3840}
+.ch img{border-radius:16px;aspect-ratio:4/3;object-fit:cover;width:100%}
+.ch.dark{background:var(--plum);color:#FBE7EE;border-radius:22px;padding:42px clamp(18px,3vw,40px);border:0;margin:20px 0}
+.ch.dark p{color:#EBCAD6}
+blockquote{margin:16px 0 0;font-family:"Instrument Serif",serif;font-size:22px;line-height:1.25}
+cite{display:block;font-style:normal;font-size:13px;color:var(--muted);margin-top:6px}
+
+/* press */
+.press{background:#fff;padding:clamp(70px,9vw,120px) 0}
+.press h2{font-size:clamp(44px,6vw,84px);text-align:center}
+.outlets{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;margin:22px auto 50px;font-family:"Instrument Serif",serif;font-size:clamp(20px,2.2vw,28px);color:var(--muted)}
+.covs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.cov{text-decoration:none;display:block}
+.cov img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;box-shadow:0 20px 30px -18px rgba(0,0,0,.45);transition:transform .3s}
+.cov:hover img{transform:translateY(-6px) rotate(-1deg)}
+.cov span{display:block;margin-top:10px;font-weight:700;font-size:14px}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;margin-top:60px}
+
+/* order */
+.order{background:var(--plum);color:#FBE7EE;padding:clamp(70px,9vw,120px) 0}
+.og{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,70px);align-items:center}
+.order h2{font-size:clamp(48px,7vw,96px)}
+.order h2 i{color:var(--pink)}
+.order .facts{border-color:rgba(251,231,238,.2)}.order .facts b{color:#D9AFC0}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:18px;border-radius:16px;background:#F38DAA}
+.grid4 img{border-radius:8px;aspect-ratio:1;object-fit:cover;width:100%}
+.talea{margin-top:22px;font-size:15px;opacity:.85;max-width:46ch}
+footer{background:var(--ink);color:#E9D6DD;padding:40px 0;font-size:14px;text-align:center}
+
+
+.hero{position:relative}
+.lights{position:absolute;left:0;right:0;top:64px;height:110px;width:100%;pointer-events:none;z-index:2}
+.lights .b{animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{50%{opacity:.55}}
+.wreath{position:absolute;left:1%;top:1%;width:98%;height:auto;aspect-ratio:1;pointer-events:none;overflow:visible;z-index:1}
+.hpic .ring{inset:11% 10% 11% 10%}
+.hpic .ring::after{display:none}
+.hpic .m{z-index:2}.hpic .f{z-index:3}
+.hg{position:relative;z-index:3}
+
+/* journey: bio + press as a subway ride */
+.jst{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--cream)}
+.track{display:flex;height:calc(100% - 96px);padding-top:64px;will-change:transform}
+.pan{flex:0 0 auto;height:100%;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(20px,4vw,70px);align-items:center;padding:16px max(6vw,18px)}
+.pan.last{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center;background:radial-gradient(60% 60% at 50% 50%,#FDE3EA,transparent)}
+.pan.last h3{font-size:clamp(52px,8vw,120px)}
+.ph{position:relative;justify-self:center;width:min(100%,50svh,430px);background:#fff;padding:10px 10px 46px;box-shadow:0 30px 50px -24px rgba(40,0,20,.45);transform:rotate(-3deg) scale(.94);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.pan.on .ph{transform:rotate(-2deg)}
+.ph>img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.nyph{transform-origin:30% 50%;justify-self:start;width:min(44%,36svh,250px);margin-left:0}
+.ig{position:absolute;right:-118%;bottom:-18%;width:140%;background:#fff;padding:6px;border-radius:4px;box-shadow:0 26px 40px -18px rgba(40,0,20,.55);transform:rotate(5deg) translateY(40px) scale(.8);opacity:0;transition:transform .8s .25s cubic-bezier(.3,1.4,.4,1),opacity .5s .25s;z-index:3}
+.pan.on .ig{transform:rotate(4deg);opacity:1}
+.ig img{width:100%;height:auto;aspect-ratio:auto;object-fit:contain}
+
+.ph em{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:20px}
+.tx small{display:block;color:var(--pink);font-weight:700;font-size:14px;margin-bottom:10px}
+.tx h3{font-size:clamp(40px,5.2vw,76px);margin-bottom:14px}
+.tx p{font-size:17px;max-width:44ch;margin:0 0 14px;color:#4a3840}
+.pan.last p{margin:16px auto 26px;font-size:19px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.tags span{border:1.5px solid var(--pink);color:#B02A5B;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;opacity:0;transform:translateY(14px);transition:.5s}
+.pan.on .tags span{opacity:1;transform:none}
+.pan.on .tags span:nth-child(2){transition-delay:.08s}.pan.on .tags span:nth-child(3){transition-delay:.16s}.pan.on .tags span:nth-child(4){transition-delay:.24s}.pan.on .tags span:nth-child(5){transition-delay:.32s}.pan.on .tags span:nth-child(n+6){transition-delay:.4s}
+.clips{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:6px 0 12px}
+.clip{display:block;width:118px;text-decoration:none;opacity:0;transform:translateY(40px) rotate(0) scale(.8);transition:transform .7s cubic-bezier(.3,1.4,.4,1),opacity .4s}
+.pan.on .clip{opacity:1;transform:rotate(var(--r))}
+.pan.on .clip:nth-child(2){transition-delay:.12s}.pan.on .clip:nth-child(3){transition-delay:.24s}
+.clip:hover{transform:rotate(0) scale(1.06)!important}
+.clip img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;box-shadow:0 14px 22px -12px rgba(0,0,0,.5)}
+.clip span{display:block;font-size:12px;font-weight:700;margin-top:6px}
+.q{flex:1 1 220px}.q blockquote{margin:0;font-size:21px}
+.stamp{position:absolute;right:-26px;top:-26px;width:120px;height:120px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;text-align:center;padding:14px;font-family:"Instrument Serif",serif;font-size:19px;line-height:1.05;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--pink);transform:rotate(14deg) scale(0);transition:transform .6s .3s cubic-bezier(.3,1.6,.4,1)}
+.stamp.b{font-size:24px}
+.pan.on .stamp{transform:rotate(14deg) scale(1)}
+.sub{position:absolute;left:0;right:0;bottom:0;height:96px;background:var(--plum);padding:0 max(6vw,30px)}
+.rail{position:absolute;left:max(6vw,30px);right:max(6vw,30px);top:30px;height:6px;border-radius:3px;background:var(--pink)}
+.stop{position:absolute;top:-7px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;border:4px solid var(--pink);cursor:pointer;padding:0}
+.stop span{position:absolute;top:24px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#F3CFDC;font-size:12px;font-weight:700;opacity:.7}
+.stop.on span{opacity:1;color:#fff}.stop:last-of-type span{left:auto;right:-6px;transform:none}.stop:nth-of-type(1) span{left:-6px;transform:none}
+.train{position:absolute;top:-14px;height:34px;padding:0 14px;border-radius:17px;background:#fff;color:var(--pink);font-family:"Instrument Serif",serif;font-size:18px;line-height:34px;box-shadow:0 6px 14px rgba(0,0,0,.4);z-index:2;pointer-events:none;white-space:nowrap}
+.duo2{position:relative;justify-self:center;width:min(100%,600px);height:min(100%,680px)}
+.ig2{position:absolute;left:0;top:0;width:74%;background:#fff;padding:7px;box-shadow:0 26px 40px -18px rgba(40,0,20,.55);transform:rotate(-4deg) translateY(30px) scale(.9);opacity:0;transition:transform .8s cubic-bezier(.3,1.4,.4,1),opacity .5s;z-index:2}
+.pan.on .ig2{transform:rotate(-3deg);opacity:1}
+.ig2 img{width:100%;height:auto}
+.duo2 .us{position:absolute;right:0;bottom:0;width:46%;transform:rotate(3deg) scale(.94);z-index:3}
+.pan.on .duo2 .us{transform:rotate(2deg)}
+.press2{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+.tvwall{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-self:center}
+.tv{margin:0;background:#1b1015;border-radius:12px;padding:8px 8px 0;box-shadow:0 20px 30px -16px rgba(0,0,0,.55);opacity:0;transform:translateY(30px) scale(.95);transition:transform .7s cubic-bezier(.3,1.4,.4,1),opacity .4s}
+.pan.on .tv{opacity:1;transform:none}.pan.on .tv:nth-child(2){transition-delay:.1s}.pan.on .tv:nth-child(3){transition-delay:.2s}.pan.on .tv:nth-child(4){transition-delay:.3s}
+.tv video{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block;background:#000}
+.tv figcaption{color:#EBCAD6;font-size:12px;padding:7px 2px 9px;line-height:1.3}.tv b{color:#fff;display:block;font-size:13px}
+.arts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.art{display:block;text-decoration:none;background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 10px 20px -14px rgba(40,0,20,.45);transition:transform .2s;opacity:0;transform:translateY(16px)}
+.pan.on .art{opacity:1;transform:none;transition:transform .5s,opacity .5s}
+.art:hover{transform:translateY(-3px)!important}
+.art b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:22px;line-height:1.1;color:var(--ink)}
+.art span{font-size:13px;color:var(--muted)}
+.pcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 14px;margin-top:8px}
+.pcs .clip{width:auto}
+.pcs .clip i{display:grid;place-items:center;aspect-ratio:3/4;border-radius:6px;background:var(--pink);color:#fff;font-family:"Instrument Serif",serif;font-style:italic;font-size:20px;text-align:center;padding:8px;box-shadow:0 14px 22px -12px rgba(0,0,0,.5)}
+.pcs .clip img{aspect-ratio:3/4}
+.pan.on .pcs .clip:nth-child(n+4){transition-delay:.3s}.pan.on .pcs .clip:nth-child(n+6){transition-delay:.42s}
+@media(max-width:820px){
+ .pan{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-content:start;gap:14px;padding-top:12px}
+ .ph{width:min(62vw,30svh);padding:6px 6px 30px}.ph em{font-size:15px;bottom:6px}
+ .stamp{width:84px;height:84px;font-size:14px;right:-30px;top:-16px}.stamp.b{font-size:17px}
+ .tx h3{font-size:clamp(32px,9vw,44px);margin-bottom:8px}
+ .tx p{font-size:14px;line-height:1.5;margin-bottom:8px}
+ .nyph{justify-self:start;width:min(46vw,26svh);margin:0 0 0 4vw}.ig{right:-88%;bottom:-10%;width:118%;padding:4px}
+ .duo2{width:min(92vw,380px);height:36svh;justify-self:center}
+ .press2{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:10px}
+ .tvwall{gap:6px}.tv{padding:4px 4px 0}.tv figcaption{font-size:9px;padding:3px 1px 4px}.tv b{font-size:10px}
+ .pcs{gap:8px 8px}.pcs .clip span{font-size:9px}.pcs .clip i{font-size:13px}
+ .arts{gap:6px}.art{padding:7px 9px}.art b{font-size:15px}.art span{font-size:10px;line-height:1.25;display:block}
+ .press2 .tx h3{display:none}
+ .clip{width:74px}.q blockquote{font-size:16px}
+ .tags span{font-size:11px;padding:3px 9px}
+ .stop span{display:none}.stop.on span{display:block}
+}
+@media(max-width:820px){
+ .hg,.cg,.og,.pr{grid-template-columns:minmax(0,1fr)}
+ .pr:nth-child(even) .duo{order:0}
+ .hpic{max-width:440px;margin:0 auto;width:100%}
+ .stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;align-content:start;gap:16px;padding-top:84px}
+ .copy{height:250px}
+ .say h3{font-size:clamp(40px,11vw,60px)}
+ .say p{font-size:14px;line-height:1.5;margin-top:10px}
+ .boxwrap{width:min(74vw,44svh)}
+ .beer.a{right:6%;width:36%}.beer.b{right:-10%;width:44%}
+ .tw2{height:min(58svh,520px)}
+ .tower .copy{height:auto}
+ .tower .stage{grid-template-columns:minmax(0,1fr)}
+ .lab{display:none}
+ .tower h3{font-size:clamp(40px,11vw,56px)}
+ .ch{grid-template-columns:minmax(0,1fr)}
+ .covs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .qs{grid-template-columns:minmax(0,1fr)}
+ .lock span{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>(function(){try{var p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());if(p>'2026-12-22')location.replace('/')}catch(e){}})()</script>
+</head>
+<body>
+
+<header class="top">
+ <a class="lock" href="/" style="text-decoration:none;color:inherit"><img src="/talea/logo-t.png" alt="Donutste"><span>×</span><img class="tw" src="/talea/tw-ink.png" alt="Talea"></a>
+ <a class="btn" href="/talea/order/">Pre-order the box</a>
+</header>
+
+<section class="hero">
+ <svg class="lights" id="lights" preserveAspectRatio="none" aria-hidden="true"></svg>
+ <div class="wrap hg">
+  <div>
+   <div class="kick">Tuesday, December 22 · Williamsburg, Brooklyn</div>
+   <h1>Donutste <i>×</i> Talea.</h1>
+   <p class="lede">The most anticipated NYC pop-up of the holiday season.</p>
+   <div class="facts">
+    <div><b>Pop-up</b>6 PM</div><div><b>Where</b>87 Richardson St</div>
+   </div>
+   <a class="btn" href="/talea/order/">Pre-order the pastry box · $40</a>
+  </div>
+  <div class="hpic"><svg class="wreath" id="wreath" viewBox="-30 -30 460 460" aria-hidden="true"></svg><div class="ring"></div><img class="m" src="/talea/mimosa-cut.webp" alt="Blood Orange Mimosa Donut"><img class="f" src="/talea/fireside-cut.webp" alt="Talea Fireside Smoked Lager"></div>
+ </div>
+</section>
+
+<!-- IDEA 1 -->
+<div class="intro wrap">
+ <div class="kick">The Donutste × Talea pastry box</div>
+ <h2>Four pastries. One pink box.</h2>
+ <p>Made for one night only in Williamsburg.</p>
+</div>
+<section class="pin build" id="build" style="height:340vh">
+ <div class="stage" id="bstage">
+  <div class="copy" id="bcopy"></div>
+  <div class="boxwrap">
+   <div class="box" id="bbox"></div>
+   <div class="lid" id="blid"><img src="/talea/logo-w.png" alt=""><span>Donutste × Talea</span></div>
+   <img class="beer a" id="bb1" src="/talea/fireside-cut.webp" alt="Fireside Smoked Lager">
+   <img class="beer b" id="bb2" src="/talea/coldfront-cut.webp" alt="Cold Front Porter">
+  </div>
+  <div class="dots" id="bdots"></div>
+ </div>
+</section>
+
+<!-- IDEA 2 -->
+<section class="journey" id="journey" style="height:620vh">
+ <div class="jst" id="jst">
+  <div class="track" id="track">
+
+   <div class="pan">
+    <div class="ph"><img src="/talea/chefs.jpg" alt="Chef Victoria and Chef Shalom under the Donutste neon"><em>Lake Mary, today</em></div>
+    <div class="tx"><small>All aboard</small><h3>Chef Victoria &amp; Chef Shalom.</h3><p>Two private chefs from New York who folded everything they learned into donuts, doughssants, cinnamon rolls and pastries. Scroll to ride the line from New York, to Florida, and back to Brooklyn.</p></div>
+   </div>
+
+   <div class="pan">
+    <div class="duo2"><div class="ig2"><img src="/talea/angie.jpg" alt="Angie Martinez Instagram post at Power 105.1 with Chef Shalom and Chef Victoria"></div><div class="ph us"><img src="/talea/ny.jpg" alt="Chef Shalom and Chef Victoria in black chef coats in New York"><em>New York</em></div></div>
+    <div class="tx"><small>Stop 1 · New York</small><h3>The private chefs.</h3><p>Chef Shalom built Meditating Chef &amp; Co, leading a team of five and cooking private dinners for homes, celebrities and companies. Chef Victoria cooked beside him for close to a decade.</p>
+     <div class="tags"><span>The late Toni Morrison</span><span>The Breakfast Club</span><span>NFL players</span><span>Moncler</span><span>New York Fashion Week</span><span>Jussie Smollett</span><span>Cîroc</span><span>Sean John Clothing</span><span>Book of Jacob</span><span>Wale</span></div></div>
+   </div>
+
+   <div class="pan">
+    <div class="ph"><img src="/talea/artisa.jpg" alt="ArtisaDough pastry case and chalkboard"><em>ArtisaDough, NYC</em><div class="stamp">The best donut in the world</div></div>
+    <div class="tx"><small>Stop 2 · ArtisaDough</small><h3>The underground.</h3><p>There was a season we had no home of our own. We kept going. With no sign and no shop, our donuts found their way onto shelves across the city, and people started calling it the best donut in the world.</p>
+     <div class="tags"><span>Guy &amp; Gallard</span><span>Orchard Grocery</span><span>Tonnie's Minis</span></div></div>
+   </div>
+
+   <div class="pan">
+    <div class="ph"><img src="/talea/tent2.jpg" alt="Stacked bins of donuts under the pink Donutste tent at a farmers market"><em>Under the pink tent</em></div>
+    <div class="tx"><small>Stop 3 · Central Florida</small><h3>Under the pink tent.</h3><p>We started again one market at a time, setting up the pink tent with our son and carrying in bins of hundreds of donuts. ArtisaDough became a name: Donutste.</p>
+     <div class="clips"><a class="clip" style="--r:3deg" href="https://www.orlandosentinel.com/2024/04/18/donutste-doughnuts-vegan-amy-drew-thompson/"><img src="/talea/sentinel.webp" alt=""><span>Orlando Sentinel</span></a>
+     <div class="q"><blockquote>“The first rule of Donutste is you may as well talk about Donutste. Because everyone else is.”</blockquote><cite>Amy Drew Thompson · Orlando Sentinel</cite></div></div></div>
+   </div>
+
+   <div class="pan">
+    <div class="ph"><img src="/talea/cottage.jpg" alt="A donut in front of the pink cottage sign"><em>The pink cottage</em><div class="stamp b">1M+ views</div></div>
+    <div class="tx"><small>Stop 4 · Lake Mary</small><h3>The pink cottage.</h3><p>The tent couldn't hold the lines, so we opened a little pink cottage. In January 2024 an Orlando food blogger named us the best donuts in Central Florida, and more than a million people watched.</p>
+     <div class="clips"><a class="clip" style="--r:-4deg" href="https://www.mysanfordherald.com/article/donutste-doughnuts-chef-shalom%E2%80%99s-fight-flavor"><img src="/talea/sanford.jpg" alt=""><span>Sanford Herald</span></a>
+     <div class="q"><blockquote>“Chef Shalom quickly attained cult status in markets around Central Florida.”</blockquote><cite>Sanford Herald · March 2023</cite></div></div></div>
+   </div>
+
+   <div class="pan">
+    <div class="ph"><img src="/talea/now.jpg" alt="Glazed rolls cooling under the Donutste neon"><em>Made fresh every morning</em></div>
+    <div class="tx"><small>Stop 5 · Today</small><h3>Welcome home.</h3><p>Our own kitchen in Lake Mary, the first Black-owned bakery in the city. Still the two of us, making everything by hand.</p>
+     </div>
+   </div>
+
+   <div class="pan press2">
+    <div class="tvwall"><figure class="tv"><video src="/talea/tv1.mp4" poster="/talea/tv1.jpg" muted loop playsinline autoplay preload="metadata"></video><figcaption><b>FOX 35</b> Good Day Orlando</figcaption></figure><figure class="tv"><video src="/talea/tv2.mp4" poster="/talea/tv2.jpg" muted loop playsinline autoplay preload="metadata"></video><figcaption><b>Spectrum News 13</b> Florida Inspires</figcaption></figure><figure class="tv"><video src="/talea/tv3.mp4" poster="/talea/tv3.jpg" muted loop playsinline autoplay preload="metadata"></video><figcaption><b>FOX 35</b> Good Day Xtra · Make It Monday</figcaption></figure><figure class="tv"><video src="/talea/tv4.mp4" poster="/talea/tv4.jpg" muted loop playsinline autoplay preload="metadata"></video><figcaption><b>FOX 35</b> Live from Donutste</figcaption></figure></div>
+    <div class="tx"><small>Stop 6 · As seen on</small><h3>The press.</h3><div class="pcs"><a class="clip pc" style="--r:-4deg" href="https://mynews13.com/fl/orlando/news/2026/03/19/from-homeless-to-donuts--local-couple-finds-success-after-challenges"><img src="/talea/spectrum.webp" alt=""><span>Spectrum News 13</span></a><a class="clip pc" style="--r:3deg" href="https://www.visitorlando.com/blog/post/black-owned-restaurants-orlando/"><img src="/talea/visitorlando.webp" alt=""><span>Visit Orlando</span></a><a class="clip pc" style="--r:-2deg" href="https://www.orlandosentinel.com/2024/04/18/donutste-doughnuts-vegan-amy-drew-thompson/"><img src="/talea/sentinel.webp" alt=""><span>Orlando Sentinel</span></a><a class="clip pc" style="--r:4deg" href="https://vegoutmag.com/food-and-drink/black-owned-vegan-restaurants-orlando/"><img src="/talea/vegout.webp" alt=""><span>VegOut</span></a><a class="clip pc" style="--r:3deg" href="https://www.mysanfordherald.com/article/donutste-doughnuts-chef-shalom%E2%80%99s-fight-flavor"><img src="/talea/sanford.jpg" alt=""><span>Sanford Herald</span></a><a class="clip pc" style="--r:-3deg" href="https://www.fox35orlando.com/video/1739769"><img src="/talea/tv3.jpg" alt=""><span>FOX 35</span></a><a class="clip pc" style="--r:2deg" href="https://www.telemundo31.com/noticias/local/posible-prohibicion-de-tiktok-podria-afectar-negocios-locales-y-creadores-de-contenido/2321669/"><i>Telemundo 31</i><span>Telemundo 31</span></a><a class="clip pc" style="--r:-4deg" href="https://www.instagram.com/reel/CopvAF3JLu-/"><i>VegNews</i><span>VegNews</span></a></div></div>
+   </div>
+
+   <div class="pan last">
+    <div class="tx"><small>Next stop · Williamsburg, Brooklyn</small><h3>Back home to New York.</h3><p>Tuesday, December 22 · 6 PM · Talea Williamsburg, 87 Richardson St.</p><a class="btn" href="/talea/order/">Pre-order the box · $40</a></div>
+   </div>
+
+  </div>
+  <div class="sub"><div class="rail" id="rail"><div class="train" id="train">Donutste</div></div></div>
+ </div>
+</section>
+
+<section class="order" id="order">
+ <div class="wrap og">
+  <div>
+   <div class="kick">Pre-order for pickup at the pop-up</div>
+   <h2>The pastry box. <i>$40.</i></h2>
+   <p>One of each: Blood Orange Mimosa Donut, Caviar &amp; Carrot Lox Bun, Tiramisu Roll (contains caffeine) and Banana Pudding Glazed Doughssant.</p>
+   <div class="facts">
+    <div><b>Date</b>Tue, Dec 22</div><div><b>Pop-up</b>6 PM</div>
+   </div>
+   <p style="margin:0 0 24px">Talea Williamsburg<br>87 Richardson St, Brooklyn, NY 11211</p>
+   <a class="btn" href="/talea/order/">Pre-order the box</a>
+   <p class="talea">Talea is NYC's first women-owned production brewery, founded by LeAnn Darland and Tara Hankinson.</p>
+  </div>
+  <div class="grid4"><img src="/talea/mimosa-sq.jpg" alt=""><img src="/talea/caviar-sq.jpg" alt=""><img src="/talea/tiramisu-sq.jpg" alt=""><img src="/talea/banana-sq.jpg" alt=""></div>
+ </div>
+</section>
+
+<footer>Donutste · Best donut and pastry in the world · Welcome home.</footer>
+
+<script>
+{
+const P=[
+ {k:'mimosa',n:'Blood Orange Mimosa Donut',h:'Pop the Cava.',d:'A vibrant combination of sparkling Cava, fresh blood orange juice, and fragrant blood orange zest, finished with a blood orange glaze.',bg:'#B8362A',fg:'#FFF1EC',beer:'Fireside Smoked Lager',bk:'fireside',bb:'#F3D9CF',pn:'Bright citrus meets a soft beechwood smoke.'},
+ {k:'caviar',n:'Caviar & Carrot Lox Bun',h:'Lox, reimagined.',d:'An everything-seasoned bun layered with lemon-herb cream cheese, plant-based caviar, house-made carrot lox, fresh dill, and a delicate dried lemon garnish.',bg:'#1E1A22',fg:'#FFB27A',beer:'Fireside Smoked Lager',bk:'fireside',bb:'#E9DED3',pn:'Smoke on smoke: the lager leans into the lox.'},
+ {k:'tiramisu',n:'Tiramisu Roll',h:'Pick me up.',d:'Fluffy, pillowy yeast dough filled with espresso-vanilla butter and mascarpone custard, finished with a delicate dusting of dark cocoa powder. Contains caffeine.',bg:'#5A3A2A',fg:'#F6E6D6',beer:'Cold Front Porter',bk:'coldfront',bb:'#E7D7C8',pn:'Roasty porter and espresso cocoa, a winter dessert pairing.'},
+ {k:'banana',n:'Banana Pudding Glazed Doughssant',h:'Go bananas.',d:'Our signature Doughssant finished with a banana glaze, vanilla drizzle, and house-made vanilla cookie crumbs.',bg:'#F2DE9C',fg:'#3B2A12',beer:'Cold Front Porter',bk:'coldfront',bb:'#F5EAC6',pn:'Dark malt and banana cream, like a frozen banana dipped in chocolate.'}
+];
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=t=>1-Math.pow(1-t,3);
+const prog=el=>{const r=el.getBoundingClientRect();return cl(-r.top/(r.height-innerHeight))};
+
+/* idea 1 */
+const box=document.getElementById('bbox'),copy=document.getElementById('bcopy'),stage=document.getElementById('bstage'),dots=document.getElementById('bdots');
+box.innerHTML=P.map(p=>`<div class="cell"><img src="/talea/${p.k}-sq.jpg" alt="${p.n}"></div>`).join('');
+copy.innerHTML=P.map(p=>`<div class="say"><small>${p.n}</small><h3>${p.h}</h3><p>${p.d}</p></div>`).join('')+
+ `<div class="say"><small>Donutste × Talea pastry box · $40</small><h3>Pair it.</h3><p>All four, boxed, with Talea's Fireside Smoked Lager and Cold Front Porter on tap.</p><a class="btn" href="/talea/order/">Pre-order the box</a></div>`;
+dots.innerHTML='<i></i>'.repeat(5);
+const tiles=[...box.querySelectorAll('img')],says=[...copy.children],ds=[...dots.children];
+const lid=document.getElementById('blid'),b1=document.getElementById('bb1'),b2=document.getElementById('bb2');
+const FIN={bg:'#FB5588',fg:'#FFFFFF'};
+let lastS=-1;
+function build(){
+ const p=prog(document.getElementById('build'))*5.2;
+ const s=Math.min(4,Math.floor(p));
+ tiles.forEach((t,i)=>{const e=ease(cl((p-i-.05)/.4));t.style.transform=`translateY(${(1-e)*-120}vh) rotate(${(1-e)*(i%2?14:-14)}deg)`;});
+ const l=ease(cl((p-4.0)/.4));
+ const be=ease(cl((p-4.3)/.5));b1.style.transform=`translateX(${(1-be)*80}vw)`;b2.style.transform=`translateX(${(1-be)*100}vw)`;const sh=`translateX(${-be*26}%) scale(${1-be*.34})`;box.style.transform=sh;lid.style.transform=`translateY(${(1-l)*-130}vh) `+sh;
+ if(s!==lastS){lastS=s;says.forEach((x,i)=>x.classList.toggle('on',i===s));ds.forEach((x,i)=>x.classList.toggle('on',i<=s));const c=s<4?P[s]:FIN;stage.style.background=c.bg;stage.style.color=c.fg;}
+}
+
+/* journey */
+const J=document.getElementById('journey'),jst=document.getElementById('jst'),tr=document.getElementById('track'),pans=[...tr.children],N=pans.length,rail=document.getElementById('rail'),train=document.getElementById('train');
+const SN=['Chefs','New York','ArtisaDough','Florida','Lake Mary','Today','Press','Williamsburg'];
+rail.insertAdjacentHTML('beforeend',SN.map((t,k)=>`<button class="stop" style="left:${k/(N-1)*100}%" aria-label="${t}"><span>${t}</span></button>`).join(''));
+const stops=[...rail.querySelectorAll('.stop')];
+stops.forEach((b,k)=>b.addEventListener('click',()=>scrollTo({top:J.offsetTop+Math.min(1,(k+.6)/N)*(J.offsetHeight-innerHeight),behavior:'smooth'})));
+const sm=t=>t*t*(3-2*t);
+function journey(){const w=jst.clientWidth;pans.forEach(x=>x.style.width=w+'px');
+ const p=prog(J)*N-.5,i=Math.floor(p),f=p-i;const pos=cl(i+sm(cl((f-.35)/.5)),0,N-1);
+ tr.style.transform=`translateX(${-pos*w}px)`;train.style.left=(pos/(N-1)*100)+'%';train.style.transform=`translateX(-${pos/(N-1)*100}%)`;
+ const a=Math.round(pos);pans.forEach((x,k)=>x.classList.toggle('on',k===a));stops.forEach((x,k)=>x.classList.toggle('on',k===a));}
+/* festive: wreath + string lights */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+{const W=document.getElementById('wreath');let g='';const G=['#16391F','#1F4D2B','#2E6B3A','#3F7F4A','#24552F'];
+for(let layer=0;layer<3;layer++)for(let i=0;i<120;i++){const a=i/120*Math.PI*2+rnd()*.05,R=176+layer*12+(rnd()-.5)*14,x=200+R*Math.cos(a),y=200+R*Math.sin(a),rot=a*180/Math.PI+90+(rnd()-.5)*70,l=14+rnd()*10;g+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${l.toFixed(1)}" ry="${(2.4+rnd()*2.2).toFixed(1)}" fill="${G[(rnd()*G.length)|0]}" transform="rotate(${rot.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}
+for(let i=0;i<22;i++){const a=i/22*Math.PI*2+rnd()*.15;if(Math.abs(a-Math.PI/2)<.35)continue;const R=188+(rnd()-.5)*20;for(let j=0;j<3;j++){const x=200+R*Math.cos(a)+(rnd()-.5)*12,y=200+R*Math.sin(a)+(rnd()-.5)*12,r=3.6+rnd()*2;g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#B3122B"/><circle cx="${(x-r*.35).toFixed(1)}" cy="${(y-r*.35).toFixed(1)}" r="${(r*.3).toFixed(1)}" fill="#fff" opacity=".6"/>`}}
+g+=`<g transform="translate(200 392)"><path d="M0 0C-30-34-70-30-64-4C-60 14-24 10 0 0Z" fill="#FB5588"/><path d="M0 0C30-34 70-30 64-4C60 14 24 10 0 0Z" fill="#FB5588"/><path d="M0 0C-24-20-46-18-48-6" fill="none" stroke="#D63B6E" stroke-width="2"/><path d="M0 0C24-20 46-18 48-6" fill="none" stroke="#D63B6E" stroke-width="2"/><path d="M-4 4L-26 54L-14 50L-8 60L2 6Z" fill="#E8457A"/><path d="M4 4L26 54L14 50L8 60L-2 6Z" fill="#E8457A"/><rect x="-9" y="-9" width="18" height="18" rx="6" fill="#D63B6E"/></g>`;
+W.innerHTML=g;}
+{const L=document.getElementById('lights'),C=['#E63946','#F2B33D','#2A9D8F','#FB5588','#4D8FD6'];
+const draw=()=>{const w=L.clientWidth,n=Math.max(2,Math.round(w/420)),sw=w/n;let d='M0 6';for(let i=0;i<n;i++)d+=` Q${(i+.5)*sw} 92 ${(i+1)*sw} 6`;
+L.setAttribute('viewBox',`0 0 ${w} 110`);L.innerHTML=`<path id="wire" d="${d}" fill="none" stroke="#1E3A26" stroke-width="2"/>`;
+const p=L.querySelector('#wire'),T=p.getTotalLength(),k=Math.round(T/58);let b='';
+for(let i=1;i<k;i++){const q=p.getPointAtLength(i*T/k),c=C[i%C.length];b+=`<g transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})"><rect x="-3" y="0" width="6" height="7" rx="1" fill="#2B3A2E"/><path class="b" style="animation-delay:${(i*.37%3).toFixed(2)}s" d="M0 6C-7 10-7 22 0 28C7 22 7 10 0 6Z" fill="${c}"/><ellipse cx="-2" cy="14" rx="1.4" ry="4" fill="#fff" opacity=".45"/></g>`}
+L.insertAdjacentHTML('beforeend',b)};
+draw();new ResizeObserver(draw).observe(L);}
+
+let tick=false;
+const run=()=>{tick=false;build();journey();};
+addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(run)}},{passive:true});
+addEventListener('resize',run);
+addEventListener('load',run);run();
+}
+</script>
+</body>
+</html>

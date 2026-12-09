@@ -38,7 +38,7 @@
   ],
   "rewrites": [
     {
-      "source": "/talea/",
+      "source": "/talea/order/",
       "destination": "/menu/"
     }
   ]
