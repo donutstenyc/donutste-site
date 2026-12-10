@@ -36,6 +36,9 @@ module.exports = async (req, res) => {
     const byVar = {}; menu.items.forEach((it) => { if (it.days.includes(day) && !it.soldOut) byVar[it.varId] = it; });
     const items = (Array.isArray(lines) ? lines : []).filter((l) => byVar[l.varId] && Number(l.qty) > 0 && Number(l.qty) <= 50);
     if (!items.length || items.length !== (lines || []).length) return send(res, 400, { error: 'Something in your box is no longer available for this day. Please refresh the menu.' });
+    // Never sell more than Square has left (items tracked by stock count).
+    const over = items.find((l) => byVar[l.varId].left != null && Math.floor(l.qty) > byVar[l.varId].left);
+    if (over) { const it = byVar[over.varId]; return send(res, 400, { error: it.left > 0 ? 'Only ' + it.left + ' ' + it.name + ' left. Please lower the amount in your box.' : it.name + ' just sold out. Please remove it from your box.' }); }
 
     // Pickup time = the start of that day's hours (from Square), or the pop-up start.
     let start = '09:00';

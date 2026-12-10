@@ -110,6 +110,20 @@ async function getMenu(debug) {
   const PID = POPUP_LOCATION_ID();
   const here = (o) => atLoc(o, L.id) || atLoc(o, PID);
   const items = [];
+  // Stock counts (items tracked by stock count in Square): a count of 0 or less = sold out,
+  // and nobody can add more than what is left.
+  const tracked = (v, loc) => { const vd = v.item_variation_data || {}; const ov = (vd.location_overrides || []).find((x) => x.location_id === loc) || {}; return ov.track_inventory != null ? !!ov.track_inventory : !!vd.track_inventory; };
+  const trackIds = [];
+  objs.filter((o) => o.type === 'ITEM' && !o.is_deleted && here(o)).forEach((o) => ((o.item_data || {}).variations || []).forEach((v) => { if (!v.is_deleted && (tracked(v, L.id) || tracked(v, PID))) trackIds.push(v.id); }));
+  const counts = {};
+  for (let i = 0; i < trackIds.length; i += 500) {
+    let cursor;
+    do {
+      const j = await sq('/v2/inventory/counts/batch-retrieve', { method: 'POST', body: { catalog_object_ids: trackIds.slice(i, i + 500), location_ids: [...new Set([L.id, PID])], states: ['IN_STOCK'], cursor } });
+      (j.counts || []).forEach((c) => { counts[c.catalog_object_id + '@' + c.location_id] = Math.floor(Number(c.quantity) || 0); });
+      cursor = j.cursor;
+    } while (cursor);
+  }
   objs.filter((o) => o.type === 'ITEM' && !o.is_deleted && here(o)).forEach((o) => {
     const d = o.item_data || {};
     if (d.is_archived) return;
@@ -129,7 +143,8 @@ async function getMenu(debug) {
     const vars = (d.variations || []).filter((v) => !v.is_deleted && here(v)).map((v) => {
       const vd = v.item_variation_data || {};
       const ov = (vd.location_overrides || []).find((x) => x.location_id === soldLoc) || {};
-      return { id: v.id, name: vd.name || '', cents: vd.price_money ? Number(vd.price_money.amount) : null, soldOut: !!ov.sold_out };
+      const left = tracked(v, soldLoc) ? (counts[v.id + '@' + soldLoc] || 0) : null;
+      return { id: v.id, name: vd.name || '', cents: vd.price_money ? Number(vd.price_money.amount) : null, soldOut: !!ov.sold_out || (left != null && left <= 0), left };
     }).filter((v) => v.cents != null);
     if (!vars.length) return;
     const special = days.filter((k) => (DAYS.find((x) => x.key === k) || {}).special);
@@ -138,7 +153,7 @@ async function getMenu(debug) {
       const imgId0 = (d.image_ids || [])[0];
       vars.forEach((vv) => items.push({
         id: o.id, varId: vv.id, group: raw0, opt: vv.name.replace(/^quantity:\s*/i, ''), name: raw0 + (vars.length > 1 ? ' · ' + vv.name.replace(/^quantity:\s*/i, '') : ''),
-        desc: (d.description_plaintext || d.description || '').trim(), price: vv.cents / 100, soldOut: vv.soldOut,
+        desc: (d.description_plaintext || d.description || '').trim(), price: vv.cents / 100, soldOut: vv.soldOut, left: vv.left == null ? undefined : vv.left,
         img: imgId0 ? imgs[imgId0] || null : null, days: special, ord: 0,
       }));
       return;
@@ -150,7 +165,7 @@ async function getMenu(debug) {
     if (isBottle) nm.name = nm.name.replace(/\s*bottled\s*$/i, '').replace(/^frutty/i, 'Fruity').replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\bEt\b/, 'et').replace(/\bAnd\b/, 'and').replace(/Brulee/g, 'Brûlée');
     items.push({
       id: o.id, varId: v.id, name: nm.name, tag: nm.tag || undefined, desc: (d.description_plaintext || d.description || '').trim(), chef: chefFor(raw),
-      price: v.cents / 100, soldOut: vars.every((x) => x.soldOut), img: imgId ? imgs[imgId] || null : null, days, bottle: isBottle || undefined,
+      price: v.cents / 100, soldOut: vars.every((x) => x.soldOut), left: v.left == null ? undefined : v.left, img: imgId ? imgs[imgId] || null : null, days, bottle: isBottle || undefined,
       ord: (d.categories || [])[0] && (d.categories || [])[0].ordinal || 0,
       _dbg: { ev: d.ecom_visibility, ea: d.ecom_available, vis: d.visibility, ao: d.available_online, ap: d.available_for_pickup, ch: d.channels, ap_ids: d.availability_period_ids, pt: d.product_type, upd: o.updated_at, vtrack: (d.variations||[]).map(v=>{const vd=v.item_variation_data||{};return [vd.track_inventory, vd.sellable, vd.stockable, (vd.location_overrides||[]).map(x=>x.location_id.slice(0,4)+':'+(x.sold_out?'SO':'')+(x.track_inventory?'T':''))]}) },
     });

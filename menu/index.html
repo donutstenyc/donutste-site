@@ -329,7 +329,7 @@ function money(n){return '$'+n.toFixed(2)}
 function boxCount(){var c=0;for(var k in box.q)c+=box.q[k];return c}
 function boxItems(){return ITEMS.filter(function(it){return box.q[it.name]&&it.days.indexOf(box.day)>=0})}
 function boxTotal(){var t=0;boxItems().forEach(function(it){t+=(box.q[it.name]||0)*it.price});return t}
-function ctl(it,d){if(it.soldOut)return '<span class="add" style="opacity:.45;cursor:default">Sold out</span>';var q=box.day===d?(box.q[it.name]||0):0;return q?'<span class="step" data-d="'+d+'" data-n="'+it.name+'"><button type="button" data-a="-1" aria-label="Remove one">&minus;</button><span>'+q+'</span><button type="button" data-a="1" aria-label="Add one">+</button></span>':'<button type="button" class="add" data-d="'+d+'" data-n="'+it.name+'">Add</button>'}
+function ctl(it,d){if(it.soldOut)return '<span class="add" style="opacity:.45;cursor:default">Sold out</span>';var q=box.day===d?(box.q[it.name]||0):0;return q?'<span class="step" data-d="'+d+'" data-n="'+it.name+'"><button type="button" data-a="-1" aria-label="Remove one">&minus;</button><span>'+q+'</span><button type="button" data-a="1" aria-label="Add one"'+(it.left!=null&&q>=it.left?' disabled style="opacity:.3;cursor:default"':'')+'>+</button></span>':'<button type="button" class="add" data-d="'+d+'" data-n="'+it.name+'">Add</button>'}
 function rowHTML(it,i,d){var n=notesFor(it);
   return '<article class="item in" tabindex="0" aria-expanded="false"><div class="top"><span class="no">'+String(i+1).padStart(2,'0')+'</span><div><h3>'+String(it.name).replace(/\s*\u{1F331}/gu,'')+(isPlant(it)?'<span class="pl" role="img" aria-label="Plant-based">\u{1F331}</span>':'')+'</h3><div class="notes">'+n.map(function(k){return LABEL[k]}).join(' &middot; ')+'</div>'+(it.desc&&!/\bbox\b/i.test(it.name)?'<p class="desc">'+String(it.desc).replace(/\n+/g,' ')+'</p>':'')+((it.tag||isPlant(it))?'<div class="days">'+(isPlant(it)?'<span class="tag pb">'+LEAF+'Plant-based</span>':'')+(it.tag?'<span class="tag">'+it.tag+'</span>':'')+'</div>':'')+'</div>'+
   '<div class="rt"><div class="mini">'+n.map(function(k){return svg(k)}).join('')+'</div><span class="price">'+money(it.price)+'</span><span class="c">'+ctl(it,d)+'</span></div></div>'+
@@ -366,6 +366,7 @@ function jumpUI(){document.getElementById('jump').innerHTML=Object.keys(DAYS).ma
 var toast=document.getElementById('toast');
 function change(day,n,d){
   if(box.day&&box.day!==day&&boxCount()){document.getElementById('toastt').textContent='Your box is for '+DAYS[box.day].name+' pickup. Check out first, or start a new box for '+DAYS[day].name+'.';toast.classList.add('show');return}
+  var IT=ITEMS.filter(function(i){return i.name===n})[0];if(d>0&&IT&&IT.left!=null&&(box.q[n]||0)+d>IT.left){document.getElementById('toastt').textContent=IT.left>0?'Only '+IT.left+' left of '+IT.name+'.':IT.name+' is sold out.';document.getElementById('toastb').style.display='none';toast.classList.add('show');clearTimeout(window.__tt);window.__tt=setTimeout(function(){toast.classList.remove('show');document.getElementById('toastb').style.display=''},3500);return}
   box.day=day;box.q[n]=Math.max(0,(box.q[n]||0)+d);if(!box.q[n])delete box.q[n];if(!boxCount())box.day=null;render()}
 document.getElementById('toastb').addEventListener('click',function(){box={day:null,q:{}};toast.classList.remove('show');render()});
 function bagUI(){var c=boxCount(),bag=document.getElementById('bag');bag.classList.toggle('show',c>0);if(!c)return;
@@ -429,13 +430,13 @@ document.getElementById('cobtn').addEventListener('click',function(e){e.preventD
     src.tokenize().then(function(t){if(t.status!=='OK')throw {msg:meth==='gift'?'Please check your gift card number.':'Please check your card details.'};
       return fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({day:box.day,date:ymd(dt),name:nm,email:em,phone:ph,sourceId:t.token||undefined,code:code||undefined,lines:lines()})})})
     .then(function(r){return r.json().then(function(j){if(!r.ok||!j.ok)throw {msg:j.error};done(j.receiptUrl||' ')})})
-    .catch(function(x){err.textContent=(x&&x.msg)||'Something went wrong. Please try again.';if(x&&/not taking orders|closed for orders|no longer available|does not match/i.test(x.msg||'')&&typeof loadMenu==='function'){lastChk=Date.now();loadMenu(false);err.textContent+=' We just refreshed the menu, please check your pickup date and try again.'}payBtn.disabled=false;payBtn.style.opacity=1})});
+    .catch(function(x){err.textContent=(x&&x.msg)||'Something went wrong. Please try again.';if(x&&/not taking orders|closed for orders|no longer available|does not match|sold out|left\. Please/i.test(x.msg||'')&&typeof loadMenu==='function'){lastChk=Date.now();loadMenu(false);err.textContent+=' We just refreshed the menu, please check your pickup date and try again.'}payBtn.disabled=false;payBtn.style.opacity=1})});
 });
 // Open tabs re-check the menu (dates, pop-up, stock) when they come back into view and every 5 minutes,
 // so an old tab never keeps a stale pickup date. It only re-draws when something actually changed.
 var MSIG='';
 function loadMenu(first){return fetch('/api/menu'+(first?'':'?r='+Date.now())).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(m){
-  var sig=JSON.stringify([m.days,m.popup,m.hours,(m.items||[]).map(function(i){return [i.varId,i.soldOut,i.days]})]);
+  var sig=JSON.stringify([m.days,m.popup,m.hours,(m.items||[]).map(function(i){return [i.varId,i.soldOut,i.days,i.left]})]);
   if(!first&&sig===MSIG)return;MSIG=sig;
   ITEMS=m.items||[];var H=m.hours||{};
   // Days come from Square: any weekday with pickup hours or a day category with items gets its own section.
