@@ -1,8 +1,9 @@
 {
   "giftBonus": {
-    "title": "Black Friday gift card deal",
-    "start": "2026-11-20",
-    "end": "2026-12-06",
+    "title": "Holiday gift card deal",
+    "label": "Holiday",
+    "start": "2026-12-12",
+    "end": "2026-12-24",
     "every": 50,
     "bonus": 15
   }

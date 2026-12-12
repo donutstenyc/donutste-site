@@ -118,7 +118,7 @@ p.body{color:var(--soft);max-width:44ch;font-size:clamp(15px,1.15vw,17px)}
 .drawer input{font:400 15px var(--body);border:1px solid var(--hair);border-radius:12px;padding:12px 14px;background:#fff;color:var(--ink)}
 .card{border:1px dashed #D8C6B4;border-radius:12px;padding:16px;font-size:13px;color:var(--soft);text-align:center}
 .code{display:flex;gap:8px}.code input{flex:1;min-width:0}.code button,.meth button{font:500 12px var(--body);letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:0 16px;cursor:pointer}
-.meth{display:flex;gap:8px}.meth button{padding:10px 14px;flex:1}.meth button.on{background:var(--ink);color:var(--cream)}
+.methk{font:500 11px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:0 0 8px}.meth{display:flex;gap:8px}.meth button{padding:10px 14px;flex:1}.meth button.on{background:var(--ink);color:var(--cream)}
 .lines li.dl{color:var(--pink)}
 .drawer .pay{width:100%;justify-content:center;font-size:15px;padding:15px 12px 15px 24px}
 .done{text-align:center;padding-top:30px}.done h3{font-size:54px}.done p{color:var(--soft)}
@@ -396,9 +396,9 @@ document.getElementById('cobtn').addEventListener('click',function(e){e.preventD
   pn.innerHTML='<button class="x" type="button" data-close aria-label="Close">&times;</button><div class="kicker">Checkout</div><h3>Your box</h3>'+
   '<div class="pick"><b>Pickup '+fmt(dt)+'</b><span>'+hoursFor(D)+' &middot; '+addrFor(D)+'</span></div>'+
   '<ul class="lines">'+boxItems().map(function(it){return '<li><span>'+box.q[it.name]+' &times; '+it.name+'</span><span>'+money(box.q[it.name]*it.price)+'</span></li>'}).join('')+'<li class="dl" id="dline" style="display:none"></li><li id="txline" style="display:none"><span>Tax</span><span id="ctax"></span></li><li class="t"><span>Total</span><span id="ctot">'+money(boxTotal())+'</span></li></ul>'+
-  '<div class="code"><input id="ccode" placeholder="Discount code" autocomplete="off" aria-label="Discount code"><button type="button" id="capply">Apply</button></div><p id="cmsg" style="font-size:12px;margin:-8px 0 0;color:var(--soft);min-height:1em"></p>'+
+  '<div class="code"><input id="ccode" placeholder="Discount code" autocomplete="off" aria-label="Discount code"><button type="button" id="capply">Apply</button></div><p id="cmsg" style="font-size:12px;margin:-8px 0 0;color:var(--soft);min-height:1em">Have a Donutste gift card? Choose it under Pay with.</p>'+
   '<label>Name<input autocomplete="name" id="cn"></label><label>Email<input type="email" autocomplete="email" id="ce"></label><label>Phone<input type="tel" autocomplete="tel" id="cp"></label>'+
-  '<div class="meth" role="tablist"><button type="button" class="on" data-m="card">Card</button><button type="button" data-m="gift">Donutste gift card</button></div><div class="card" id="cardbox">'+(LIVE?'Loading secure card form&hellip;':'Square secure card form appears here on donutste.com')+'</div><div class="card" id="giftbox" style="display:none"></div><p class="err" id="cerr" style="color:#B3261E;font-size:13px;margin:0;min-height:1em"></p>'+
+  '<div class="methw"><div class="methk">Pay with</div><div class="meth" role="tablist"><button type="button" class="on" data-m="card">Credit / debit card</button><button type="button" data-m="gift">Donutste gift card</button></div></div><div class="card" id="cardbox">'+(LIVE?'Loading secure card form&hellip;':'Square secure card form appears here on donutste.com')+'</div><div class="card" id="giftbox" style="display:none"></div><p class="err" id="cerr" style="color:#B3261E;font-size:13px;margin:0;min-height:1em"></p>'+
   '<button class="pill pay" type="button" id="pay">Pay '+money(boxTotal())+' <i></i></button><p style="font-size:11px;color:var(--soft);margin:0;text-align:center">Prepaid orders are non-refundable. Payments are processed securely by Square.</p>';
   pn.querySelector('.x').addEventListener('click',closeD);
   dr.classList.add('show');
@@ -416,7 +416,7 @@ document.getElementById('cobtn').addEventListener('click',function(e){e.preventD
   var baseTotal=boxTotal(),baseTax=0;
   function showTax(t){var tl=document.getElementById('txline');if(!tl)return;tl.style.display=t>0?'':'none';document.getElementById('ctax').textContent=money(t||0)}
   if(LIVE)fetch('/api/discount',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:'',day:box.day,lines:lines()})}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok||code)return;baseTotal=j.total;baseTax=j.tax||0;total=baseTotal;showTax(baseTax);document.getElementById('ctot').textContent=money(total);setFree()}).catch(function(){});
-  function setFree(){var free=total<=0;pn.querySelector('.meth').style.display=free?'none':'';document.getElementById('cardbox').style.display=free||meth!=='card'?'none':'';document.getElementById('giftbox').style.display=!free&&meth==='gift'?'':'none';payBtn.firstChild.nodeValue=free?'Place order ':'Pay '+money(total)+' '}
+  function setFree(){var free=total<=0;pn.querySelector('.methw').style.display=free?'none':'';document.getElementById('cardbox').style.display=free||meth!=='card'?'none':'';document.getElementById('giftbox').style.display=!free&&meth==='gift'?'':'none';payBtn.firstChild.nodeValue=free?'Place order ':'Pay '+money(total)+' '}
   payBtn.addEventListener('click',function(){
     var nm=document.getElementById('cn').value.trim(),em=document.getElementById('ce').value.trim(),ph=document.getElementById('cp').value.trim();
     if(!nm||!/.+@.+\..+/.test(em)||ph.replace(/\D/g,'').length<10){err.textContent='Please add your name, email and phone number.';return}

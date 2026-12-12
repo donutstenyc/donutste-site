@@ -1,7 +1,7 @@
 // Sells a Donutste digital gift card for the exact amount chosen ($10–$500).
 // 1) charge the card  2) create a DIGITAL gift card  3) ACTIVATE it for that amount.
 const { sq, LOCATION_ID, uid, send, readBody } = require('./_lib/square');
-const { giftBonus } = require('./_lib/promo');
+const { giftBonus, giftLabel } = require('./_lib/promo');
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
   try {
@@ -33,7 +33,7 @@ module.exports = async (req, res) => {
     if (process.env.RESEND_API_KEY) {
       const to = [toEmail || buyerEmail].filter(Boolean);
       const html = '<div style="font-family:Georgia,serif;color:#22130B"><h1 style="font-weight:400">A Donutste gift card' + (toName ? ' for ' + esc(toName) : '') + '</h1>' +
-        '<p style="font-size:28px">$' + ((amt + bonus) / 100).toFixed(2) + '</p>' + (bonus ? '<p>Includes a $' + (bonus / 100).toFixed(2) + ' Black Friday bonus.</p>' : '') + '<p>Card number<br><b style="font-size:20px;letter-spacing:2px">' + gan.replace(/(\d{4})/g, '$1 ').trim() + '</b></p>' +
+        '<p style="font-size:28px">$' + ((amt + bonus) / 100).toFixed(2) + '</p>' + (bonus ? '<p>Includes a $' + (bonus / 100).toFixed(2) + ' ' + giftLabel().toLowerCase() + ' bonus.</p>' : '') + '<p>Card number<br><b style="font-size:20px;letter-spacing:2px">' + gan.replace(/(\d{4})/g, '$1 ').trim() + '</b></p>' +
         (message ? '<p><i>' + esc(message) + '</i>' + (buyerName ? '<br>— ' + esc(buyerName) : '') + '</p>' : '') +
         '<p>Use it at checkout on donutste.com or show it at the counter.<br>Welcome home.</p></div>';
       await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },

@@ -247,9 +247,9 @@ button.po-day:focus-visible{outline:2px solid var(--pink);outline-offset:4px}
       <a class="hol-cta" href="/menu/#d-Tgv">Order a box <i></i></a>
     </div>
   </section>
-  <section class="bfband" id="bfband" hidden aria-label="Black Friday gift card deal">
+  <section class="bfband" id="bfband" hidden aria-label="Gift card deal">
     <div class="bf-in">
-      <div class="bf-k">Black Friday &middot; Gift cards</div>
+      <div class="bf-k" id="bfk">Gift cards</div>
       <div class="bf-big"><span class="bf-num" id="bfnum">$15</span><span class="bf-txt">bonus on every <b id="bfevery">$50</b> gift card<em>.</em></span></div>
       <div class="bf-row"><p id="bfwhen">Added to the card automatically.</p><a class="hol-cta" href="/gift-cards/">Shop gift cards <i></i></a></div>
     </div>
@@ -408,9 +408,9 @@ button.po-day:focus-visible{outline:2px solid var(--pink);outline-offset:4px}
   function next(dow,hours){var n=new Date(),d=new Date(),nm=n.getHours()*60+n.getMinutes();try{var o={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(n).forEach(function(p){o[p.type]=+p.value});d=new Date(o.year,o.month-1,o.day);nm=(o.hour%24)*60+o.minute}catch(_){}d.setHours(12,0,0,0);var k=(dow-d.getDay()+7)%7,a=String(hours||'').match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/gi),e=null;if(a){var m=a[a.length-1].match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/i);e=(+m[1]%12+(/pm/i.test(m[3])?12:0))*60+(+(m[2]||0))}if(e==null)e=24*60;if(k===0&&!(nm<e))k=7;d.setDate(d.getDate()+k);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});}
   document.getElementById('wed').textContent=next(3);var _s=document.getElementById('sat');if(_s)_s.textContent=next(6);
   document.getElementById('thu').textContent=next(4);
-  // Black Friday gift card banner: shows only between promo.json start and end dates.
+  // Gift card bonus banner: shows only between promo.json start and end dates.
   fetch('/promo.json').then(function(r){return r.json()}).then(function(p){var g=p&&p.giftBonus;if(!g)return;var t=new Date(),y=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');if(y<g.start||y>g.end)return;
-    document.getElementById('bfnum').textContent='$'+g.bonus;document.getElementById('bfevery').textContent='$'+g.every;document.getElementById('bfwhen').textContent='Added to the card automatically. Through '+new Date(g.end+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric'})+'.';document.getElementById('bfband').hidden=false}).catch(function(){});
+    document.getElementById('bfk').innerHTML=(g.label||'Holiday')+' &middot; Gift cards';document.getElementById('bfnum').textContent='$'+g.bonus;document.getElementById('bfevery').textContent='$'+g.every;document.getElementById('bfwhen').textContent='Added to the card automatically. Through '+new Date(g.end+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric'})+'.';document.getElementById('bfband').hidden=false}).catch(function(){});
   // Live: pickup day cards follow Square (same days as the Menu page).
   if(!/claude|^$|localhost/.test(location.hostname)&&location.protocol!=='file:')fetch('/api/menu').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(m){
     if(!m.days||!m.days.length)return;

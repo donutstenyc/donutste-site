@@ -7,4 +7,5 @@ function giftBonus(cents, tz) {
   if (today < g.start || today > g.end) return 0;
   return Math.floor(cents / (g.every * 100)) * g.bonus * 100;
 }
-module.exports = { giftBonus };
+const giftLabel = () => (P.giftBonus && P.giftBonus.label) || 'Holiday';
+module.exports = { giftBonus, giftLabel };
