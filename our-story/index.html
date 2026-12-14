@@ -204,9 +204,9 @@ footer{padding-top:30px;padding-bottom:40px;font-size:12px;color:var(--soft);dis
  .tvs4{grid-column:auto}
  .clips{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-.row3{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}.row3 figure:nth-child(2){margin-top:clamp(20px,4vw,60px)}
+.row3{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}.row3 figure:nth-child(even){margin-top:clamp(20px,4vw,60px)}
 .pol.vid video{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:#000}
-@media (max-width:820px){.row3{grid-template-columns:1fr 1fr}.row3 figure:nth-child(3){grid-column:1/-1;max-width:60%}}
+@media (max-width:820px){.row3{grid-template-columns:1fr 1fr}.row3 figure{margin-top:0!important}}
 @media (prefers-reduced-motion:reduce){.pol,.ig{opacity:1;transform:rotate(var(--r))}}
 </style></head>
 <body>
@@ -280,6 +280,7 @@ footer{padding-top:30px;padding-bottom:40px;font-size:12px;color:var(--soft);dis
    <figure class="ig rv" style="--r:-2deg"><img src="s/bb-val1.jpg" alt="Valentine's Day in the Tasting Room at Brooklyn Brewery" loading="lazy"><figcaption>Valentine's Day in the Tasting Room</figcaption></figure>
   </div>
   <div class="md row3">
+   <figure class="pol rv" style="--r:3deg"><img src="s/market-son.jpg" alt="Chef Victoria, holding their son, and Chef Shalom behind a market table of donuts and cinnamon rolls in New York" loading="lazy"><figcaption>The New York markets</figcaption></figure>
    <figure class="pol vid rv" style="--r:-2deg"><video src="s/gg.mp4" poster="s/gg.jpg" muted loop playsinline preload="none"></video><figcaption>Guy &amp; Gallard, West 40th</figcaption></figure>
    <figure class="ig rv" style="--r:2deg"><img src="s/gg-chalkboard.jpg" alt="ArtisaDough at Guy and Gallard West 40th, January 2018" loading="lazy"><figcaption>Guy &amp; Gallard &middot; Jan 2018</figcaption></figure>
    <figure class="ig rv" style="--r:-3deg"><img src="s/abes.jpg" alt="Chef Shalom with Justin Benson of Abe's Muffins" loading="lazy"><figcaption>ArtisaDough x Abe's Muffins</figcaption></figure>
@@ -299,7 +300,6 @@ footer{padding-top:30px;padding-bottom:40px;font-size:12px;color:var(--soft);dis
    <p>We restarted the company in Florida but completely archived our brand page and decided to see if we could build it from the ground up again. Same donut, but a different name.</p>
    <p>We started at the farmers markets in Florida, and we quickly grew to cult status here. We outgrew the farmers markets and decided to buy a house to turn into a full, dedicated cottage bakery. We bought this house just for the bakery because we kept getting discriminated against for commercial leasing. We got approvals from the city, but then the cottage went viral after being shouted out by Susie the Foodie on the radio station, and food influencer Christina Some How I'm Everywhere also ranked us the best donut in Orlando.</p></div>
   <div class="md grid2">
-   <figure class="pol rv" style="--r:-3deg"><img src="s/market-son.jpg" alt="Chef Victoria, holding their son, and Chef Shalom behind a farmers market table of donuts and cinnamon rolls" loading="lazy"><figcaption>The farmers markets</figcaption></figure>
    <figure class="pol rv" style="--r:3deg"><img src="s/cottage-sign.jpg" alt="A Donutste donut in front of the pink cottage and its Best Donuts In The World sign" loading="lazy"><figcaption>The pink cottage</figcaption></figure>
    <figure class="pol rv" style="--r:2deg"><img src="s/tent-bins.jpg" alt="Bins of Donutste donuts under the pink tent at a farmers market" loading="lazy"><figcaption>Market day, bins of hundreds</figcaption></figure>
    <figure class="pol rv" style="--r:-2deg"><img src="s/first-boxes.jpg" alt="Early white Donutste boxes stacked in the garden" loading="lazy"><figcaption>Our first boxes</figcaption></figure>
