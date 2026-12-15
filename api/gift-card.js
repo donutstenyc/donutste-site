@@ -6,6 +6,13 @@ module.exports = async (req, res) => {
   // GET: how many promo (doubled) gift cards are left, for the site's counter.
   if (req.method === 'GET') {
     res.setHeader('Cache-Control', 'no-store');
+    if (req.query && req.query.dbg) {
+      const { sq } = require('./_lib/square'); const out = {};
+      for (const [k, qs] of Object.entries({ a: '', b: 'type=ADJUST_INCREMENT', c: 'type=ADJUST_INCREMENT&sort_order=DESC&limit=100', d: 'begin_time=2026-12-15T23:30:00Z&end_time=' + new Date().toISOString(), e: 'location_id=' + LOCATION_ID() })) {
+        try { const j = await sq('/v2/gift-cards/activities' + (qs ? '?' + qs : '')); out[k] = 'ok ' + (j.gift_card_activities || []).length; } catch (e) { out[k] = String(e.message).slice(0, 120); }
+      }
+      return send(res, 200, out);
+    }
     try { return send(res, 200, { left: await giftLeft() }); } catch (e) { return send(res, 200, { left: null, err: String(e.message || e).slice(0, 300) }); }
   }
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
@@ -17,7 +24,7 @@ module.exports = async (req, res) => {
     // Promo cap: check BEFORE charging. If the buyer was shown a bonus that is no longer available, don't charge.
     let bonus = giftBonus(amt);
     if (bonus > 0) {
-      const left = await giftLeft();
+      const left = await giftLeft().catch((e) => { console.error('giftLeft', e.message); return null; });
       if (left !== null && left <= 0) bonus = 0;
     }
     if (expectBonus && !bonus) return send(res, 409, { error: 'Sorry, all of the doubled gift cards were just claimed. You were not charged.', soldOut: true });
