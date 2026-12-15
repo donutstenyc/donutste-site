@@ -6,7 +6,7 @@ module.exports = async (req, res) => {
   // GET: how many promo (doubled) gift cards are left, for the site's counter.
   if (req.method === 'GET') {
     res.setHeader('Cache-Control', 'no-store');
-    try { return send(res, 200, { left: await giftLeft() }); } catch (e) { return send(res, 200, { left: null }); }
+    try { return send(res, 200, { left: await giftLeft() }); } catch (e) { return send(res, 200, { left: null, err: String(e.message || e).slice(0, 300) }); }
   }
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
   try {
