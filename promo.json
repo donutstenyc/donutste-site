@@ -1,10 +1,12 @@
 {
   "giftBonus": {
-    "title": "Holiday gift card deal",
+    "title": "Holiday double gift card",
     "label": "Holiday",
-    "start": "2026-12-12",
-    "end": "2026-12-24",
-    "every": 50,
-    "bonus": 15
+    "type": "double",
+    "min": 50,
+    "limit": 10,
+    "countFrom": "2026-12-15T23:30:00Z",
+    "start": "2026-12-15",
+    "end": "2026-12-31"
   }
 }
