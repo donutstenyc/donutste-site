@@ -17,16 +17,19 @@ function giftBonus(cents, tz) {
 // How many promo cards are left (null = no limit). Counts doubled cards already loaded in Square.
 async function giftLeft() {
   const g = active(); if (!g || !g.limit) return null;
-  let used = 0, cursor;
+  // Newest first; stop once we reach activity older than countFrom (Square rejects some begin_time filters).
+  const from = Date.parse(g.countFrom);
+  let used = 0, cursor, older = false;
   do {
-    const q = new URLSearchParams({ type: 'ADJUST_INCREMENT', begin_time: new Date(Math.min(Date.parse(g.countFrom), Date.now() - 1000)).toISOString(), limit: '100' });
+    const q = new URLSearchParams({ type: 'ADJUST_INCREMENT', sort_order: 'DESC', limit: '100' });
     if (cursor) q.set('cursor', cursor);
     const j = await sq('/v2/gift-cards/activities?' + q);
     for (const a of j.gift_card_activities || []) {
+      if (Date.parse(a.created_at) < from) { older = true; continue; }
       const d = a.adjust_increment_activity_details || {};
       if (d.reason === 'PROMOTION' && d.amount_money && d.amount_money.amount >= g.min * 100) used++;
     }
-    cursor = j.cursor;
+    cursor = older ? null : j.cursor;
   } while (cursor);
   return Math.max(0, g.limit - used);
 }
