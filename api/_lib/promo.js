@@ -19,7 +19,7 @@ async function giftLeft() {
   const g = active(); if (!g || !g.limit) return null;
   let used = 0, cursor;
   do {
-    const q = new URLSearchParams({ type: 'ADJUST_INCREMENT', begin_time: g.countFrom, limit: '100' });
+    const q = new URLSearchParams({ type: 'ADJUST_INCREMENT', begin_time: new Date(Math.min(Date.parse(g.countFrom), Date.now() - 1000)).toISOString(), limit: '100' });
     if (cursor) q.set('cursor', cursor);
     const j = await sq('/v2/gift-cards/activities?' + q);
     for (const a of j.gift_card_activities || []) {
