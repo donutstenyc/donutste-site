@@ -1,5 +1,5 @@
 // Gift card bonus promos (promo.json). Dates are inclusive, in the shop's time zone.
-// type "double": a card of $min or more gets a bonus equal to its amount, for the first `limit` cards
+// type "double": a card of $min to $max gets a bonus equal to its amount, for the first `limit` cards
 // (counted from Square: PROMOTION increments of $min+ made since countFrom).
 // Otherwise: `bonus` dollars on every `every` dollars.
 const { sq, todayIn } = require('./square');
@@ -11,7 +11,7 @@ function active(tz) {
 }
 function giftBonus(cents, tz) {
   const g = active(tz); if (!g) return 0;
-  if (g.type === 'double') return cents >= g.min * 100 ? cents : 0;
+  if (g.type === 'double') return cents >= g.min * 100 && (!g.max || cents <= g.max * 100) ? cents : 0;
   return Math.floor(cents / (g.every * 100)) * g.bonus * 100;
 }
 // How many promo cards are left (null = no limit). Counts doubled cards already loaded in Square.
