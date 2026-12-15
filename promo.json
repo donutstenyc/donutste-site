@@ -4,6 +4,7 @@
     "label": "Holiday",
     "type": "double",
     "min": 50,
+    "max": 100,
     "limit": 10,
     "countFrom": "2026-12-15T23:30:00Z",
     "start": "2026-12-15",
