@@ -12,10 +12,10 @@
   },
   "corporate": {
     "title": "Corporate gift cards",
-    "pct": 50,
+    "pct": 100,
     "start": "2026-12-21",
     "end": "2026-12-31",
-    "minCard": 10,
+    "minCard": 20,
     "maxCard": 500,
     "maxQty": 100
   }
