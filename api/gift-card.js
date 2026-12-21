@@ -44,7 +44,7 @@ module.exports = async (req, res) => {
     if (bonus > 0) {
       await sq('/v2/gift-cards/activities', { method: 'POST', body: { idempotency_key: uid(), gift_card_activity: {
         type: 'ADJUST_INCREMENT', location_id: LOCATION_ID(), gift_card_id: gc.gift_card.id,
-        adjust_increment_activity_details: { amount_money: { amount: bonus, currency: 'USD' }, reason: 'PROMOTION' },
+        adjust_increment_activity_details: { amount_money: { amount: bonus, currency: 'USD' }, reason: 'COMPLIMENTARY' },
       } } }).catch((e) => { console.error('gift bonus FAILED', gc.gift_card.gan, e.message); bonusFailed = true; });
     }
     const gan = gc.gift_card.gan;
