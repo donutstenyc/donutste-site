@@ -340,7 +340,7 @@ function boxContents(desc){return String(desc||'').split(/\n+/).map(function(l){
 function boxRowHTML(it,opts,i,d){var sel=opts.filter(function(o){return o.name===SEL[it.group]})[0]||opts.filter(function(o){return !o.soldOut})[0]||opts[0];SEL[it.group]=sel.name;
   var c=boxContents(it.desc);
   return '<article class="item in boxrow"><div class="top"><span class="no">'+String(i+1).padStart(2,'0')+'</span><div><h3>'+String(it.group).replace(/\s*\u{1F331}/gu,'')+(isPlant(it)?'<span class="pl" role="img" aria-label="Plant-based">\u{1F331}</span>':'')+'</h3>'+
-  (it.chef?'<p class="story">'+it.chef+'</p>':'')+'<div class="opts" role="radiogroup" aria-label="How many boxes">'+opts.map(function(o){return '<button type="button" role="radio" aria-checked="'+(o===sel)+'" class="opt'+(o===sel?' on':'')+'" data-g="'+it.group+'" data-n="'+o.name+'"'+(o.soldOut?' disabled':'')+'>'+o.opt.replace(/^1 Box/i,'1 box').replace(/Boxes/,'boxes')+(o.soldOut?' (sold out)':'')+'</button>'}).join('')+'</div></div>'+
+  (it.chef?'<p class="story">'+it.chef+'</p>':'')+'<div class="opts"'+(opts.length<2?' style="display:none"':'')+' role="radiogroup" aria-label="How many boxes">'+opts.map(function(o){return '<button type="button" role="radio" aria-checked="'+(o===sel)+'" class="opt'+(o===sel?' on':'')+'" data-g="'+it.group+'" data-n="'+o.name+'"'+(o.soldOut?' disabled':'')+'>'+o.opt.replace(/^1 Box/i,'1 box').replace(/Boxes/,'boxes')+(o.soldOut?' (sold out)':'')+'</button>'}).join('')+'</div></div>'+
   '<div class="rt"><span class="price">'+money(sel.price)+'</span><span class="c">'+ctl(sel,d)+'</span></div></div>'+
   (c?'<div class="inbox"><h4>In the box</h4><ul>'+c+'</ul></div>':'')+'</article>'}
 var drawn={};
