@@ -41,5 +41,10 @@
       "source": "/talea/order/",
       "destination": "/menu/"
     }
-  ]
+  ],
+  "functions": {
+    "api/corporate.js": {
+      "maxDuration": 60
+    }
+  }
 }
