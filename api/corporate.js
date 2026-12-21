@@ -1,5 +1,5 @@
 // Corporate page backend.
-// GET  -> corporate gift card offer (50% bonus window) for the page.
+// GET  -> corporate gift card offer (bonus window) for the page.
 // POST {action:'buy'}     -> one payment for N digital gift cards of the same amount, each loaded + bonus.
 // POST {action:'inquiry'} -> corporate catering / large gift card request: saved as a Square customer note + emailed.
 const { sq, LOCATION_ID, uid, send, readBody } = require('./_lib/square');
@@ -18,11 +18,14 @@ async function makeCard(cents, bonus, paymentId) {
     activate_activity_details: { amount_money: { amount: cents, currency: 'USD' }, buyer_payment_instrument_ids: [paymentId] },
   } } });
   let bonusFailed = false;
-  if (bonus > 0) {
+  // The bonus goes on in two parts, so a corporate card never looks like a home-page holiday double
+  // (those are one increment equal to the card's load, and only 10 are allowed).
+  const parts = bonus > 1 ? [Math.floor(bonus / 2), bonus - Math.floor(bonus / 2)] : bonus > 0 ? [bonus] : [];
+  for (const part of parts) {
     await sq('/v2/gift-cards/activities', { method: 'POST', body: { idempotency_key: uid(), gift_card_activity: {
       type: 'ADJUST_INCREMENT', location_id: LOCATION_ID(), gift_card_id: id,
-      adjust_increment_activity_details: { amount_money: { amount: bonus, currency: 'USD' }, reason: 'COMPLIMENTARY' },
-    } } }).catch((e) => { console.error('corp bonus FAILED', gc.gift_card.gan, e.message); bonusFailed = true; });
+      adjust_increment_activity_details: { amount_money: { amount: part, currency: 'USD' }, reason: 'COMPLIMENTARY' },
+    } } }).catch((e) => { console.error('corp bonus FAILED', gc.gift_card.gan, part, e.message); bonusFailed = true; });
   }
   return { gan: gc.gift_card.gan, bonusFailed };
 }
@@ -55,7 +58,7 @@ function cardEmail({ company, logoUrl, color, toName, total, cents, bonus, gan, 
     '<div style="font-size:22px;letter-spacing:.5px">' + esc(company) + '</div>' +
     '<div style="font-size:13px;letter-spacing:3px;text-transform:uppercase;opacity:.85;margin-top:4px">Donutste gift card</div>' +
     '<div style="font-size:44px;margin:18px 0 6px">' + money(total) + '</div>' +
-    (bonus ? '<div style="font-size:13px;opacity:.9">' + money(cents) + ' + ' + money(bonus) + ' holiday bonus</div>' : '') +
+    (bonus ? '<div style="font-size:13px;opacity:.9">' + money(cents) + ' + ' + money(bonus) + ' holiday double</div>' : '') +
     '<div style="font-family:monospace;font-size:18px;letter-spacing:2px;margin-top:16px">' + gan.replace(/(\d{4})/g, '$1 ').trim() + '</div></td></tr></table>' +
     (message ? '<p style="font-size:16px;font-style:italic;margin-top:18px">' + esc(message) + (from ? '<br>\u2014 ' + esc(from) : '') + '</p>' : '') +
     '<p style="font-size:14px;color:#7A665A">Use your card number at checkout on <a href="https://www.donutste.com/menu/" style="color:#FB5588">donutste.com</a> or show this email at the counter.</p><p>Welcome home.</p></div>';
