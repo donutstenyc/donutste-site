@@ -342,7 +342,7 @@ function boxRowHTML(it,opts,i,d){var sel=opts.filter(function(o){return o.name==
   return '<article class="item in boxrow"><div class="top"><span class="no">'+String(i+1).padStart(2,'0')+'</span><div><h3>'+String(it.group).replace(/\s*\u{1F331}/gu,'')+(isPlant(it)?'<span class="pl" role="img" aria-label="Plant-based">\u{1F331}</span>':'')+'</h3>'+
   (it.chef?'<p class="story">'+it.chef+'</p>':'')+'<div class="opts"'+(opts.length<2?' style="display:none"':'')+' role="radiogroup" aria-label="How many boxes">'+opts.map(function(o){return '<button type="button" role="radio" aria-checked="'+(o===sel)+'" class="opt'+(o===sel?' on':'')+'" data-g="'+it.group+'" data-n="'+o.name+'"'+(o.soldOut?' disabled':'')+'>'+o.opt.replace(/^1 Box/i,'1 box').replace(/Boxes/,'boxes')+(o.soldOut?' (sold out)':'')+'</button>'}).join('')+'</div></div>'+
   '<div class="rt"><span class="price">'+money(sel.price)+'</span><span class="c">'+ctl(sel,d)+'</span></div></div>'+
-  (c?'<div class="inbox"><h4>In the box</h4><ul>'+c+'</ul></div>':'')+'</article>'}
+  (c?'<div class="inbox"><h4>'+(/\bbox\b/i.test(it.group)?'In the box':'Ingredients')+'</h4><ul>'+c+'</ul></div>':'')+'</article>'}
 var drawn={};
 function render(){
   menu.innerHTML=Object.keys(DAYS).map(function(d){var D=DAYS[d],shown=ITEMS.filter(function(it){return it.days.indexOf(d)>=0}),dt=dateFor(D);
