@@ -86,11 +86,12 @@ async function buy(b, res) {
   if (b.expectBonus && !corpBonus(amounts[0])) return send(res, 409, { error: 'The 50% bonus has ended, so we did not charge you. Please refresh to see current pricing.', ended: true });
   const total = amounts.reduce((a, c) => a + c, 0);
   if (b.expectTotal && Math.round(Number(b.expectTotal)) !== total) return send(res, 400, { error: 'The total changed. Please check your order and try again. You were not charged.' });
+  // Nothing is charged if this call fails, so say so clearly.
   const pay = await sq('/v2/payments', { method: 'POST', body: {
     idempotency_key: uid(), source_id: b.sourceId, verification_token: b.verificationToken || undefined,
     amount_money: { amount: total, currency: 'USD' }, location_id: LOCATION_ID(), buyer_email_address: buyerEmail,
     note: ('Corporate gift cards: ' + company + ' (' + qty + ' cards, ' + money(total) + ')').slice(0, 500), autocomplete: true,
-  } });
+  } }).catch((e) => { e.notCharged = true; throw e; });
   const pid = pay.payment.id;
   const logoUrl = rec.length ? await uploadLogo(b.logo, company).catch(() => null) : null;
   // Create the cards a few at a time. Any card we fail to create is refunded automatically.
@@ -168,6 +169,6 @@ module.exports = async (req, res) => {
   } catch (e) {
     console.error('corporate', e.message, JSON.stringify(e.square || ''));
     const card = e.square && e.square.find((x) => x.category === 'PAYMENT_METHOD_ERROR');
-    send(res, card ? 402 : 500, { error: card ? 'Your card was declined. Please try another card.' : 'Something went wrong. If you see a charge, contact us and we will fix it right away.' });
+    send(res, card ? 402 : 500, { error: card ? 'Your card was declined. You were not charged. Please try another card.' : e.notCharged ? 'We couldn\u2019t charge your card, so you were not charged. Please check your card and try again.' : 'Something went wrong. If you see a charge, contact us and we will fix it right away.' });
   }
 };
