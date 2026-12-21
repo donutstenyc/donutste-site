@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Corporate Gift Cards &amp; Catering · Donutste</title>
-<meta name="description" content="Corporate gift cards with your company logo, plus a 50% bonus on every card until New Year's. Corporate catering with donuts, cinnamon rolls and bottled drinks.">
+<meta name="description" content="Corporate gift cards with your company logo, and we double every card until New Year's. Corporate catering with donuts, cinnamon rolls and bottled drinks.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&display=swap">
 <style>
@@ -136,9 +136,9 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;paddin
     <h2>Corporate gift cards</h2>
     <div class="for">For companies &amp; teams</div>
     <p>Are you thinking about gifting your employees this holiday season? Get more for your money.
-      <big id="bandbig">We add a 50% bonus to each card</big>
-      <span id="bandsub">starting at just $10 per card.</span></p>
-    <div class="ex" id="bandex"><span>$10 card = <b>$15</b> to spend</span><span>$20 card = <b>$30</b> to spend</span><span>$50 card = <b>$75</b> to spend</span><span>$100 card = <b>$150</b> to spend</span></div>
+      <big id="bandbig">We double every card</big>
+      <span id="bandsub">starting at just $20 per card. Limited time, until New Year&rsquo;s.</span></p>
+    <div class="ex" id="bandex"><span>$20 card = <b>$40</b> to spend</span><span>$25 card = <b>$50</b> to spend</span><span>$50 card = <b>$100</b> to spend</span><span>$100 card = <b>$200</b> to spend</span></div>
   </div>
 
   <div class="how">
@@ -156,13 +156,13 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;paddin
         <label>Card color</label><div class="sw" id="sw"></div>
       </div>
 
-      <div class="step"><h3><span class="n">02</span>How do you want to buy?</h3><p class="hint">Choose one. Every card gets the 50% bonus, and each card is at least $10.</p>
+      <div class="step"><h3><span class="n">02</span>How do you want to buy?</h3><p class="hint">Choose one. We double every card, and each card is at least $20.</p>
         <div class="modes">
           <button type="button" class="mode on" data-m="each"><b>Same amount for each person</b><small>Pick one amount. Everyone on your list gets a card for that amount.</small><span class="eg">Example: $25 each for 20 people</span></button>
           <button type="button" class="mode" data-m="split"><b>Split a total between emails</b><small>Pick your total budget. We split it evenly between everyone on your list.</small><span class="eg">Example: $1,000 split between 40 people</span></button>
         </div>
-        <div id="eachbox"><label for="amt">Amount per card ($10 minimum)</label><input type="number" id="amt" min="10" max="500" step="1" value="25" inputmode="numeric"></div>
-        <div id="splitbox" hidden><label for="tot">Total budget to split</label><input type="number" id="tot" min="10" step="1" value="500" inputmode="numeric"></div>
+        <div id="eachbox"><label for="amt">Amount per card ($20 minimum)</label><input type="number" id="amt" min="20" max="500" step="1" value="25" inputmode="numeric"></div>
+        <div id="splitbox" hidden><label for="tot">Total budget to split</label><input type="number" id="tot" min="20" step="1" value="500" inputmode="numeric"></div>
         <div class="send" id="sendbox"><label><input type="radio" name="dl" value="email" checked> Email a card to each person on my list</label><label id="selfopt"><input type="radio" name="dl" value="self"> Send all the card numbers to me</label></div>
         <div id="listbox"><label for="list">Your team&rsquo;s emails <span style="font-weight:400;color:var(--soft)">(one per line, you can add a name: Jane Smith, jane@company.com)</span></label>
           <textarea id="list" rows="6" placeholder="Jane Smith, jane@company.com&#10;mike@company.com&#10;Ana Lopez, ana@company.com"></textarea>
@@ -187,7 +187,7 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;paddin
     <aside class="side">
       <div class="card" id="pv" aria-label="Card preview"><div class="num">Gift card</div>
         <div class="lg" id="pvlg"></div><div class="co" id="pvco">Your company</div><div class="dg">Donutste gift card</div>
-        <div class="am" id="pvam">$37.50</div><div class="bn" id="pvbn">$25 + $12.50 holiday bonus</div>
+        <div class="am" id="pvam">$50</div><div class="bn" id="pvbn">$25 + $25 holiday double</div>
         <img class="dn" src="/gift-cards/logo-w.png" alt="" id="pvdn"></div>
       <div class="sum" id="sum"></div>
       <button class="pill pay" type="button" id="pay">Pay <i></i></button>
@@ -234,7 +234,7 @@ var hd=$('hd');function onS(){hd.classList.toggle('s',scrollY>40)}addEventListen
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function m2(c){return '$'+(c/100).toFixed(2).replace(/\.00$/,'')}
 function m2f(c){return '$'+(c/100).toFixed(2)}
-var OFFER={active:true,pct:50,minCard:10,maxCard:500,maxQty:100,end:'2026-12-31'};
+var OFFER={active:true,pct:100,minCard:20,maxCard:500,maxQty:100,end:'2026-12-31'};
 var COLORS={pink:['#FB5588','#FFFFFF'],espresso:['#22130B','#FBF3EA'],cream:['#FBF3EA','#22130B'],mint:['#E4EFE6','#1F3324'],navy:['#14213D','#FFFFFF'],gold:['#C9A45C','#22130B']};
 var S={color:'pink',logo:null,mode:'each',dl:'email'};
 // color swatches
@@ -265,12 +265,12 @@ function draw(){var co=$('co').value.trim()||'Your company',col=COLORS[S.color],
   $('eachbox').hidden=S.mode!=='each';$('splitbox').hidden=S.mode!=='split';$('selfopt').style.display=S.mode==='split'?'none':'';
   var showList=S.mode==='split'||S.dl==='email';$('listbox').hidden=!showList;$('qtybox').hidden=showList;
   var p=plan(),per=p.amounts[0]||(S.mode==='each'?Math.round(+$('amt').value||0)*100:0);
-  $('pvam').textContent=m2(per+bonus(per));$('pvbn').textContent=bonus(per)?(S.mode==='split'&&p.n>1&&p.amounts[0]!==p.amounts[p.n-1]?'About ':'')+m2(per)+' + '+m2(bonus(per))+' holiday bonus':'';
+  $('pvam').textContent=m2(per+bonus(per));$('pvbn').textContent=bonus(per)?(S.mode==='split'&&p.n>1&&p.amounts[0]!==p.amounts[p.n-1]?'About ':'')+m2(per)+' + '+m2(bonus(per))+' holiday double':'';
   var pl=parseList();$('cnt').innerHTML=pl.list.length?'<b>'+pl.list.length+'</b> '+(pl.list.length===1?'person':'people')+' on your list':'';
   var h='<div class="kicker" style="color:#FFB3CB">Your order</div>';
   if(p.n){var uneven=S.mode==='split'&&p.amounts[0]!==p.amounts[p.n-1];
     h+='<div class="l"><span>'+p.n+' gift card'+(p.n===1?'':'s')+'</span><span>'+(uneven?m2f(p.amounts[p.n-1])+' to '+m2f(p.amounts[0]):m2f(per))+' each</span></div>';
-    if(OFFER.active)h+='<div class="l g"><span>+ '+OFFER.pct+'% bonus on every card</span><span>+ '+m2f(p.amounts.reduce(function(a,c){return a+bonus(c)},0))+'</span></div>';
+    if(OFFER.active)h+='<div class="l g"><span>'+(OFFER.pct===100?'We double every card':'+ '+OFFER.pct+'% bonus on every card')+'</span><span>+ '+m2f(p.amounts.reduce(function(a,c){return a+bonus(c)},0))+'</span></div>';
     h+='<div class="l"><span>Each person gets</span><span>'+m2f(per+bonus(per))+'</span></div>';
     h+='<div class="l"><span>Total value for your team</span><span>'+m2f(p.total+p.amounts.reduce(function(a,c){return a+bonus(c)},0))+'</span></div>';
     h+='<div class="l t"><span>You pay</span><span>'+m2f(p.total)+'</span></div>';
@@ -308,7 +308,7 @@ function cardPNG(c,co){var W=1200,H=750,cv=document.createElement('canvas');cv.w
   rr(0,0,W,H,48);g.fillStyle=col[0];g.fill();g.fillStyle=col[1];var y=90;
   return new Promise(function(done){function finish(){g.font='64px "Instrument Serif", Georgia, serif';g.fillText(co,70,y+70);g.globalAlpha=.85;g.font='500 22px "DM Sans", sans-serif';g.fillText('D O N U T S T E   G I F T   C A R D',70,y+112);g.globalAlpha=1;
       g.font='150px "Instrument Serif", Georgia, serif';g.fillText(m2(c.cents+c.bonusCents),70,H-200);
-      g.font='500 24px "DM Sans", sans-serif';if(c.bonusCents)g.fillText(m2(c.cents)+' + '+m2(c.bonusCents)+' holiday bonus',74,H-150);
+      g.font='500 24px "DM Sans", sans-serif';if(c.bonusCents)g.fillText(m2(c.cents)+' + '+m2(c.bonusCents)+' holiday double',74,H-150);
       g.font='34px ui-monospace, Menlo, monospace';g.fillText(c.gan.replace(/(\d{4})/g,'$1 ').trim(),74,H-80);
       if(c.name){g.font='500 24px "DM Sans", sans-serif';g.textAlign='right';g.fillText(c.name,W-70,110);g.textAlign='left'}
       done(cv.toDataURL('image/png'))}
