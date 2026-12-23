@@ -34,14 +34,19 @@
       ],
       "destination": "https://www.donutste.com/doughssant/",
       "permanent": false
-    }
-  ],
-  "rewrites": [
+    },
+    {
+      "source": "/talea/",
+      "destination": "/popups/",
+      "permanent": false
+    },
     {
       "source": "/talea/order/",
-      "destination": "/menu/"
+      "destination": "/popups/",
+      "permanent": false
     }
   ],
+  "rewrites": [],
   "functions": {
     "api/corporate.js": {
       "maxDuration": 60
