@@ -216,6 +216,8 @@ async function getMenu(debug) {
       }
     }
   }
+  // No pop-up scheduled (no hours at the pop-up location): nothing can be ordered for the pop-up day.
+  if (!popup) for (let k = items.length - 1; k >= 0; k--) { items[k].days = items[k].days.filter((dk) => dk !== 'Pop'); if (!items[k].days.length) items.splice(k, 1); }
   if (!debug) items.forEach((i) => delete i._dbg);
   // Bottles go on every regular (not holiday, not pop-up) day that is open or has items.
   const regDays = DAYS.filter((d) => !d.special && !d.popup && (hours[d.key] || items.some((i) => !i.bottle && i.days.includes(d.key)))).map((d) => d.key);
