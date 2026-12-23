@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pop-ups &amp; Events · Donutste</title>
-<meta name="claude:search" content="Preview of an event page for a Donutste x Talea holiday pop-up in Williamsburg, Brooklyn. Visitors scroll as the four pastries drop into a pink box beside Talea beers, then ride a subway-style timeline of the chefs' story with press clippings, and pre-order. Pink, cream and deep plum, elegant serif headlines, large food photos.">
+<meta name="description" content="Donutste traveling pop-ups and events: our next stop is coming soon. Past pop-ups, the chefs story and press.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <style>
@@ -304,7 +304,7 @@ footer{background:var(--ink);color:#E9D6DD;padding:40px 0;font-size:14px;text-al
 </section>
 
 <!-- IDEA 2 -->
-<section class="journey" id="journey" style="height:620vh">
+<section class="journey" id="journey" style="height:700vh">
  <div class="jst" id="jst">
   <div class="track" id="track">
 
@@ -348,6 +348,12 @@ footer{background:var(--ink);color:#E9D6DD;padding:40px 0;font-size:14px;text-al
    <div class="pan press2">
     <div class="tvwall"><figure class="tv"><video src="/talea/tv1.mp4" poster="/talea/tv1.jpg" muted loop playsinline autoplay preload="metadata"></video><figcaption><b>FOX 35</b> Good Day Orlando</figcaption></figure><figure class="tv"><video src="/talea/tv2.mp4" poster="/talea/tv2.jpg" muted loop playsinline autoplay preload="metadata"></video><figcaption><b>Spectrum News 13</b> Florida Inspires</figcaption></figure><figure class="tv"><video src="/talea/tv3.mp4" poster="/talea/tv3.jpg" muted loop playsinline autoplay preload="metadata"></video><figcaption><b>FOX 35</b> Good Day Xtra · Make It Monday</figcaption></figure><figure class="tv"><video src="/talea/tv4.mp4" poster="/talea/tv4.jpg" muted loop playsinline autoplay preload="metadata"></video><figcaption><b>FOX 35</b> Live from Donutste</figcaption></figure></div>
     <div class="tx"><small>Stop 6 · As seen on</small><h3>The press.</h3><div class="pcs"><a class="clip pc" style="--r:-4deg" href="https://mynews13.com/fl/orlando/news/2026/03/19/from-homeless-to-donuts--local-couple-finds-success-after-challenges"><img src="/talea/spectrum.webp" alt=""><span>Spectrum News 13</span></a><a class="clip pc" style="--r:3deg" href="https://www.visitorlando.com/blog/post/black-owned-restaurants-orlando/"><img src="/talea/visitorlando.webp" alt=""><span>Visit Orlando</span></a><a class="clip pc" style="--r:-2deg" href="https://www.orlandosentinel.com/2024/04/18/donutste-doughnuts-vegan-amy-drew-thompson/"><img src="/talea/sentinel.webp" alt=""><span>Orlando Sentinel</span></a><a class="clip pc" style="--r:4deg" href="https://vegoutmag.com/food-and-drink/black-owned-vegan-restaurants-orlando/"><img src="/talea/vegout.webp" alt=""><span>VegOut</span></a><a class="clip pc" style="--r:3deg" href="https://www.mysanfordherald.com/article/donutste-doughnuts-chef-shalom%E2%80%99s-fight-flavor"><img src="/talea/sanford.jpg" alt=""><span>Sanford Herald</span></a><a class="clip pc" style="--r:-3deg" href="https://www.fox35orlando.com/video/1739769"><img src="/talea/tv3.jpg" alt=""><span>FOX 35</span></a><a class="clip pc" style="--r:2deg" href="https://www.telemundo31.com/noticias/local/posible-prohibicion-de-tiktok-podria-afectar-negocios-locales-y-creadores-de-contenido/2321669/"><i>Telemundo 31</i><span>Telemundo 31</span></a><a class="clip pc" style="--r:-4deg" href="https://www.instagram.com/reel/CopvAF3JLu-/"><i>VegNews</i><span>VegNews</span></a></div></div>
+   </div>
+
+   <div class="pan">
+    <div class="ph"><img src="/talea/mimosa.jpg" alt="Blood Orange Mimosa Donut from the Donutste x Talea pop-up"><em>Talea Williamsburg</em><div class="stamp">Past event</div></div>
+    <div class="tx"><small>Stop 7 · Williamsburg, Brooklyn</small><h3>Donutste × Talea.</h3><p>Tuesday, December 22, 2026 · 6 PM · Talea Williamsburg, 87 Richardson St, Brooklyn. Our holiday pop-up at NYC's first women-owned brewery: a pastry box of Blood Orange Mimosa Donut, Caviar &amp; Carrot Lox Bun, Tiramisu Roll and Banana Pudding Glazed Doughssant, paired with Talea's Fireside Smoked Lager and Cold Front Porter.</p>
+     <div class="tags"><span>Past event</span><span>Dec 22, 2026</span><span>Pastry box sold out</span></div></div>
    </div>
 
    <div class="pan last">
@@ -407,7 +413,7 @@ function build(){
 
 /* journey */
 const J=document.getElementById('journey'),jst=document.getElementById('jst'),tr=document.getElementById('track'),pans=[...tr.children],N=pans.length,rail=document.getElementById('rail'),train=document.getElementById('train');
-const SN=['Chefs','New York','ArtisaDough','Florida','Lake Mary','Today','Press','Williamsburg'];
+const SN=['Chefs','New York','ArtisaDough','Florida','Lake Mary','Today','Press','Williamsburg','Coming soon'];
 rail.insertAdjacentHTML('beforeend',SN.map((t,k)=>`<button class="stop" style="left:${k/(N-1)*100}%" aria-label="${t}"><span>${t}</span></button>`).join(''));
 const stops=[...rail.querySelectorAll('.stop')];
 stops.forEach((b,k)=>b.addEventListener('click',()=>scrollTo({top:J.offsetTop+Math.min(1,(k+.6)/N)*(J.offsetHeight-innerHeight),behavior:'smooth'})));
