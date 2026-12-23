@@ -5,7 +5,7 @@
   if (!bar || !nav) return;
   // Event tab (e.g. Donutste x Talea) right after Menu, shown until the event day ends (New York time).
   (function () {
-    var EV = [{ href: '/talea/', label: 'Donutste x Talea', end: '2026-12-22' }], today;
+    var EV = [{ href: '/popups/', label: 'Pop-ups & Events', end: '9999-12-31' }], today;
     try { today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()); } catch (_) { today = new Date().toISOString().slice(0, 10); }
     var menuA = nav.querySelector('a[href="/menu/"]');
     EV.forEach(function (e) {
@@ -15,6 +15,8 @@
       if (menuA) menuA.after(a); else nav.prepend(a);
     });
   })();
+  // Corporate tab in the menu bar (desktop + phone menu).
+  if (!nav.querySelector('a[href="/corporate/"]')) { var ca = document.createElement('a'); ca.href = '/corporate/'; ca.textContent = 'Corporate'; if (location.pathname.indexOf('/corporate') === 0) ca.className = 'on'; var ga = nav.querySelector('a[href="/gift-cards/"]'); if (ga) ga.after(ca); else nav.appendChild(ca); }
   var st = document.createElement('style');
   st.textContent =
     '.mnav-btn{display:none;align-items:center;justify-content:center;gap:8px;height:44px;min-width:44px;padding:0 16px;border-radius:999px;border:0;background:#FB5588;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);font:600 12px/1 var(--body,system-ui);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;margin-left:10px;flex:none}' +
