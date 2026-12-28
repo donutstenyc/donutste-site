@@ -308,6 +308,17 @@ async function admin(b, req, res) {
     } while (cursor && out.length < 500);
     return send(res, 200, { signers: out });
   }
+  if (b.view === 'nda') {
+    const c = (await sq('/v2/customers/' + clean(b.id, 80))).customer;
+    if (!c || c.reference_id !== REF) return send(res, 404, { error: 'Not found' });
+    const g = (k) => ((new RegExp('^' + k + ': (.*)$', 'm')).exec(c.note || '') || [])[1] || '';
+    const ver = g('NDA version'), when = g('Signed').replace(/ \(New York time\)$/, '');
+    const f = { legalName: g('Full legal name'), signature: g('Signature \\(typed\\)'), title: g('Title'), company: g('Business'), email: g('Email'), phone: g('Phone'),
+      state: codesFromNames(g('Business state'))[0] || g('Business state'), city: g('City'), ip: g('IP') };
+    const same = ver === ndaVersion();
+    const html = same ? signedCopy(f, when, ver) : '<div style="font-family:Arial,sans-serif;max-width:720px;margin:0 auto;line-height:1.55"><p><b>This person signed ' + esc(ver) + '.</b> The site now uses ' + esc(ndaVersion()) + ', so the exact signed text is the copy emailed to you at signing (subject “Licensing NDA signed: ' + esc(f.legalName) + '”). Signature record:</p><pre style="white-space:pre-wrap">' + esc(c.note || '') + '</pre></div>';
+    return send(res, 200, { html, exact: same });
+  }
   if (b.view === 'orderop') {
     if (!['complete', 'reopen', 'delete'].includes(b.op) || !b.id) return send(res, 400, { error: 'Bad request' });
     await orderOp(clean(b.id, 80), b.op);
