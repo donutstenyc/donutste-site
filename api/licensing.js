@@ -308,6 +308,12 @@ async function admin(b, req, res) {
     } while (cursor && out.length < 500);
     return send(res, 200, { signers: out });
   }
+  if (b.view === 'status') {
+    const ST = ['New', 'Call requested', 'Contacted', 'License sent', 'Signed', 'Not a fit'];
+    if (!ST.includes(b.status) || !b.id) return send(res, 400, { error: 'Bad request' });
+    await addLine(clean(b.id, 80), '', (n) => n.replace(/^Status: .*$\n?/m, '').replace(/\n*$/, '') + '\nStatus: ' + b.status + ' (set ' + nyTime() + ')');
+    return send(res, 200, { ok: true });
+  }
   if (b.view === 'nda') {
     const c = (await sq('/v2/customers/' + clean(b.id, 80))).customer;
     if (!c || c.reference_id !== REF) return send(res, 404, { error: 'Not found' });
