@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Recipe Licensing Portal · Donutste</title>
+<meta name="description" content="The private Donutste recipe licensing portal for shop owners.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+:root{--cream:#FBF3EA;--ink:#22130B;--soft:#7A665A;--hair:#E8DACB;--pink:#FB5588;--deep:#C8245E;--blush:#FFE3EC;--esp:#2B1A17;
+--display:"Instrument Serif","Bodoni 72","Didot",Georgia,serif;--body:"DM Sans",ui-sans-serif,system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--cream);color:var(--ink)}
+body{font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}img{display:block;max-width:100%}
+.wrap{padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}
+@media (max-width:600px){.wrap{padding-left:16px;padding-right:16px}}
+header{position:fixed;top:0;left:0;right:0;z-index:20;background:rgba(251,243,234,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(34,19,11,.06)}
+header .bar{display:flex;align-items:center;gap:36px;height:72px}
+header .bar>a>img{height:48px;width:auto}
+header nav{display:flex;gap:28px;font-size:13px;opacity:.75}header nav a{text-decoration:none}
+.pill{margin-left:auto;display:inline-flex;align-items:center;gap:10px;background:var(--pink);color:#fff;font-size:13px;font-weight:500;padding:9px 18px;border-radius:999px;border:0;cursor:pointer;font-family:var(--body);white-space:nowrap;text-decoration:none}
+@media (max-width:900px){header nav{display:none}}
+.in{max-width:1080px;margin:0 auto}
+.kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--soft)}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.02}
+h1{font-size:clamp(52px,8vw,104px)}h1 em,h2 em{color:var(--pink)}
+h2{font-size:clamp(36px,5vw,60px)}
+.hero{padding:140px 0 40px;text-align:center}
+.hero p.lede{max-width:640px;margin:22px auto 0;font-size:19px;color:var(--soft)}
+.lock{display:inline-flex;align-items:center;gap:8px;margin-top:26px;font-size:13px;background:#fff;border:1px solid var(--hair);border-radius:999px;padding:7px 16px}
+.lock::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--pink);box-shadow:0 -4px 0 -1px #fff,0 -5px 0 0 var(--pink)}
+.card{background:#fff;border:1px solid var(--hair);border-radius:22px;padding:clamp(22px,4vw,44px);box-shadow:0 30px 60px -40px rgba(60,20,30,.35)}
+.steps{display:grid;gap:26px;margin:30px auto 80px;max-width:860px}
+.step h3{font-size:34px;margin-bottom:6px}.step .num{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--pink);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;margin-top:20px}
+@media (max-width:640px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:13px;font-weight:500}
+label small{color:var(--soft);font-weight:400}
+input,select,textarea{width:100%;margin-top:6px;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #D9C9B8;border-radius:12px;background:#FFFCF8;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pink);outline-offset:1px;border-color:transparent}
+.full{grid-column:1/-1}
+.nda{max-height:440px;overflow:auto;border:1px solid var(--hair);border-radius:14px;padding:22px 26px;background:#FFFCF8;margin-top:18px;font-size:14.5px;line-height:1.6}
+.nda h1{font-size:30px;margin-bottom:12px}.nda h2{font-size:24px;margin:22px 0 6px}.nda hr{border:0;border-top:1px solid var(--hair);margin:20px 0}
+.nda .blank{background:#FFF1C9;border-radius:4px;padding:0 4px;font-weight:600}
+.check{display:flex;gap:12px;align-items:flex-start;margin-top:18px;font-size:15px}.check input{width:20px;height:20px;margin:3px 0 0;flex:none;accent-color:var(--pink)}
+.sig{font-family:var(--display);font-size:28px;font-style:italic}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 30px;border-radius:999px;background:var(--pink);color:#fff;border:0;font:inherit;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none}
+.btn[disabled]{opacity:.5;cursor:default}.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.err{color:#B3261E;font-size:14px;margin-top:12px;min-height:1px}
+.fine{font-size:13px;color:var(--soft)}
+.done{text-align:center}.done h3{font-size:44px}
+.again{max-width:860px;margin:0 auto 90px;text-align:center}
+.again form{display:flex;gap:10px;max-width:520px;margin:14px auto 0}.again input{margin:0}.again .btn{min-height:48px;flex:none}
+footer{padding:28px 0 40px;font-size:13px;color:var(--soft);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--hair)}
+/* portal */
+#portal{display:none}
+.phead{padding:120px 0 24px}
+.phead p{color:var(--soft);margin:12px 0 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:72px;z-index:5;background:var(--cream);padding:12px 0;border-bottom:1px solid var(--hair)}
+.tabs button{font:inherit;font-size:14px;font-weight:500;border:1px solid var(--hair);background:#fff;border-radius:999px;padding:10px 18px;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pane{display:none;padding:34px 0 90px}.pane.on{display:block}
+.deck{display:grid;gap:22px;-webkit-user-select:none;user-select:none}
+.slide{border-radius:22px;padding:clamp(26px,5vw,60px);background:#FFF9F4;border:1px solid var(--hair);position:relative;overflow:hidden}
+.slide.blush{background:var(--blush);border-color:#F6C9D8}.slide.dark{background:var(--esp);color:#FBF6F1;border-color:var(--esp)}.slide.pinkbg{background:var(--pink);color:#2B0A14;border-color:var(--pink)}
+.slide .eb{font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;color:var(--deep)}.dark .eb{color:var(--pink)}.pinkbg .eb{color:#5A0E28}
+.slide h3{font-size:clamp(34px,5vw,62px);margin-top:12px}
+.slide p.lead{font-size:clamp(17px,2vw,21px);margin:16px 0 0;max-width:46ch;opacity:.85}
+.slide .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:28px}
+.slide .bx{background:#fff;border:1px solid #F6C9D8;border-radius:16px;padding:20px}.blush .bx{background:#FBF6F1}
+.slide .bx b{display:block;font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1}.slide .bx span{font-size:14px;color:var(--soft);display:block;margin-top:6px}
+.slide .big{font-family:var(--display);font-size:clamp(44px,7vw,80px);line-height:1;color:var(--deep)}.dark .big{color:var(--pink)}
+.slide .stat span{font-size:14px;opacity:.8}
+.slide .ph{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}@media (max-width:700px){.slide .ph{grid-template-columns:1fr}}
+.slide .ph img{border-radius:14px;aspect-ratio:4/3;object-fit:cover;width:100%;pointer-events:none}
+.slide .ph h4{font-family:var(--display);font-weight:400;font-size:24px;margin:12px 0 0}.slide .ph small{color:var(--soft)}
+.cover{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}@media (max-width:760px){.cover{grid-template-columns:1fr}}
+.cover img{border-radius:18px;width:100%;aspect-ratio:4/3;object-fit:cover;pointer-events:none}
+.doc{background:#fff;border:1px solid var(--hair);border-radius:18px;padding:clamp(22px,4vw,50px);font-family:Georgia,serif;font-size:15.5px;line-height:1.65}
+.doc h1{font-size:34px}.doc h2{font-size:25px;margin:26px 0 8px}.doc hr{border:0;border-top:1px solid var(--hair);margin:22px 0}
+.note{background:#fff;border:1px dashed #E5B3C3;border-radius:18px;padding:28px;font-size:17px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.chips button{font:inherit;font-size:14px;border:1px solid var(--hair);background:#fff;border-radius:999px;padding:8px 16px;cursor:pointer}.chips button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;margin-top:8px}.checks label{display:flex;gap:8px;align-items:center;font-size:15px;margin:0}.checks input{width:auto;margin:0}
+.bar2{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:16px}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media (max-width:700px){.times{grid-template-columns:1fr}}
+.wm{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:.05;font-size:22px;font-weight:700;color:var(--ink);overflow:hidden;line-height:4;transform:rotate(-24deg) scale(1.4);white-space:pre-wrap;word-spacing:40px}
+@media print{header,.tabs,.bar2 .btn,.wm,footer,.phead{display:none!important}.pane{display:none!important}.pane.print{display:block!important;padding:0}.doc{border:0;padding:0}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="wrap"><div class="bar"><a href="/" aria-label="Donutste"><img src="/gift-cards/navlogo.webp" alt="Donutste Doughnuts"></a>
+<nav><a href="/menu/">Menu</a><a href="/popups/">Pop-ups &amp; Events</a><a href="/gift-cards/">Gift Cards</a><a href="/corporate/">Corporate</a><a href="/press/">Press</a><a href="/our-story/">Our Story</a></nav>
+<a class="pill" id="hpill" href="#sign">Sign the NDA</a></div></header>
+
+<!-- GATE -->
+<main id="gate">
+<section class="hero wrap"><div class="in">
+ <div class="kicker">For shop owners</div>
+ <h1>Donutste recipe <em>licensing.</em></h1>
+ <p class="lede">This is our private licensing portal. To see the details, sign in with your full legal name and email and sign our nondisclosure agreement. We’ll email you a private link to enter.</p>
+ <div class="lock">Private · NDA required</div>
+</div></section>
+
+<form class="steps wrap" id="sign" novalidate>
+ <div class="card step">
+  <div class="num">Step 1</div><h3>Your details</h3>
+  <p class="fine">Use your full legal name and an email address you can open right now. Your portal link goes to that email.</p>
+  <div class="grid">
+   <label>Full legal name<input name="legalName" autocomplete="name" required placeholder="First Middle Last"></label>
+   <label>Email address<input name="email" type="email" autocomplete="email" required></label>
+   <label>Business legal name <small>(if signing for a business)</small><input name="company" autocomplete="organization"></label>
+   <label>Your title <small>(if signing for a business)</small><input name="title" placeholder="Owner"></label>
+   <label>State where your business is or will be<select name="state" id="state" required><option value="">Choose a state</option></select></label>
+   <div class="full"><b style="font-size:15px">Which state(s) are you asking about?</b> <small>(pick one or more; you’ll only see agreements for these)</small><div class="checks" id="stchecks"></div></div>
+   <label>City <small>(optional)</small><input name="city" autocomplete="address-level2"></label>
+   <label class="full">Phone <small>(optional)</small><input name="phone" type="tel" autocomplete="tel"></label>
+  </div>
+ </div>
+ <div class="card step">
+  <div class="num">Step 2</div><h3>Read and sign the NDA</h3>
+  <p class="fine">Please read the whole agreement. Your details fill in as you type.</p>
+  <div class="nda" id="nda">Loading the agreement…</div>
+  <label class="check"><input type="checkbox" name="agreeText" id="agreeText"><span>I have read this Agreement, I am authorized to sign it, and I agree to it.</span></label>
+  <div class="grid">
+   <label class="full">Type your full legal name to sign<input name="signature" class="sig" autocomplete="off" required></label>
+  </div>
+  <label class="check"><input type="checkbox" name="agree" id="agree"><span>I agree to sign electronically. Typing my name and clicking “I agree and sign” is my signature, and Donutste may record my sign-in and access times as described in Section 11.</span></label>
+  <p class="err" id="err" role="alert"></p>
+  <button class="btn" id="go" type="submit">I agree and sign</button>
+ </div>
+</form>
+<div class="card done wrap" id="sent" hidden style="max-width:760px;margin:30px auto 90px">
+ <div class="num" style="color:var(--pink);font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:700">Signed</div>
+ <h3>Check your email.</h3>
+ <p>We sent your private portal link and a copy of your signed NDA to <b id="sentTo"></b>. Open the link to enter the portal. It can take a minute to arrive, so check spam too.</p>
+</div>
+<section class="again wrap" id="again">
+ <h2 style="font-size:34px">Already signed?</h2>
+ <p class="fine">Enter the email you signed with and we’ll send you a new link.</p>
+ <form id="again-f"><input type="email" name="email" required placeholder="you@yourshop.com" aria-label="Email"><button class="btn" type="submit">Email my link</button></form>
+ <p class="fine" id="again-msg"></p>
+</section>
+</main>
+
+<!-- PORTAL -->
+<main id="portal">
+<div class="wm" id="wm" aria-hidden="true"></div>
+<section class="phead wrap"><div class="in">
+ <div class="kicker">Private licensing portal</div>
+ <h2>Welcome, <em id="pname"></em></h2>
+ <p id="pmeta"></p>
+</div></section>
+<div class="wrap"><div class="in tabs" role="tablist">
+ <button class="on" data-p="deck">The deck</button><button data-p="agreement">License agreement</button><button data-p="custom">Custom recipe</button><button data-p="coffee">Coffee consulting</button><button data-p="call">Book a call</button><button data-p="nda">Your signed NDA</button>
+</div></div>
+<div class="wrap"><div class="in">
+
+<section class="pane on" id="p-deck">
+ <div class="deck">
+  <div class="slide blush"><div class="cover"><div>
+   <img src="/gift-cards/navlogo.webp" alt="Donutste Doughnuts" style="height:90px;width:auto;margin-bottom:18px">
+   <div class="eb">Exclusive recipe license</div><h3>Sell a proven $10 pastry in your shop</h3>
+   <p class="lead">License the Donutste dough and make any product you want. Only 2 shops per city.</p></div>
+   <img src="/talea/now.jpg" alt="Donutste cinnamon rolls under the Donutste neon"></div></div>
+  <div class="slide dark"><div class="eb">Proven, not a test kitchen idea</div><h3>The recipe behind lines out the door, TV features and a viral review</h3>
+   <div class="row"><div class="stat"><div class="big">FOX 35</div><span>Featured on FOX 35 Orlando</span></div><div class="stat"><div class="big">Spectrum</div><span>Featured on Spectrum News</span></div><div class="stat"><div class="big">~1,000</div><span>cinnamon rolls baked a week</span></div><div class="stat"><div class="big">600</div><span>donuts a day for 4 New York City stores</span></div></div>
+   <p class="lead">From farmers markets and a pink cottage bakery to a commercial bakery in Florida, built on the same recipes.</p></div>
+  <div class="slide pinkbg"><div class="eb">Premium price, real demand</div><div class="big" style="color:#2B0A14;font-size:clamp(70px,13vw,160px)">$10–$12</div><h3 style="margin-top:6px">per roll or donut, and customers pay it</h3>
+   <p class="lead" style="opacity:1;color:#3D0C1C">A pastry your customers can’t get anywhere else in town, at a price that lifts every ticket.</p></div>
+  <div class="slide"><div class="eb">What you get</div><h3>Everything to make it like we do</h3>
+   <div class="row"><div class="bx"><b>The dough</b><span>Our secret dough recipe and method, sized for a small kitchen.</span></div><div class="bx"><b>Training</b><span>Virtual training included. In-person or hybrid available, plus travel and trainer fees.</span></div><div class="bx"><b>City exclusivity</b><span>Only 2 shops in your city can license this dough for 2 years.</span></div><div class="bx"><b>100% of sales</b><span>No royalties. Every dollar you sell is yours.</span></div></div>
+   <p class="lead">Make as many products as you want with it, under your shop’s name. The recipe stays a secret between us.</p></div>
+  <div class="slide blush"><div class="eb">One dough, endless products</div><h3>Make whatever fits your menu</h3>
+   <div class="ph"><div><img src="/talea/caviar.jpg" alt="Everything-seasoned buns with cream cheese, carrot lox, caviar and dill"><h4>Caviar everything bagel</h4><small>Ventless oven · cafes, wine bars, brunch</small></div><div><img src="/talea/tiramisu.jpg" alt="Tiramisu cinnamon rolls"><h4>Filled cinnamon rolls</h4><small>Ventless oven · coffee shops, cafes</small></div><div><img src="/talea/mimosa.jpg" alt="Blood orange glazed yeast donut"><h4>Signature donuts</h4><small>Small fryer with hood · coffee, juice bars</small></div></div></div>
+  <div class="slide"><div class="eb">What you need</div><h3>No big kitchen, no build-out</h3>
+   <div class="row"><div class="bx"><b>1 · A little prep space</b><span>A counter to mix, shape and finish.</span></div><div class="bx"><b>2 · A ventless oven</b><span>No hood needed, for bagels and rolls.</span></div><div class="bx"><b>or · A small fryer with hood</b><span>For donuts.</span></div></div></div>
+  <div class="slide blush"><div class="eb">The investment</div>
+   <div class="row" style="grid-template-columns:1.4fr 1fr"><div class="bx"><span style="margin:0">One-time license fee, set by your territory</span><div class="big" style="margin-top:10px">$20K–$25K</div><span>2-year license to our dough at one location. Make as many products as you want.</span></div>
+   <div style="display:grid;gap:16px"><div class="bx"><b>Renew at 50% off</b><span>Keep the dough and your city spot for another 2 years.</span></div><div class="bx"><b>Only 2 per city</b><span>When your city’s two spots are taken, they’re gone.</span></div></div></div></div>
+  <div class="slide"><div class="eb">How to start</div><h3>Claim your city’s spot</h3>
+   <div class="row"><div class="bx"><b>1 · Apply</b><span>Tell us about your shop.</span></div><div class="bx"><b>2 · Meet</b><span>A call about your shop and menu.</span></div><div class="bx"><b>3 · Sign</b><span>License agreement and fee.</span></div><div class="bx"><b>4 · Train and launch</b><span>Recipe, training, first bake.</span></div></div>
+   <p class="lead"><a href="#" data-goto="call" style="color:var(--deep);font-weight:700">Book your call</a> or email <b>orders@donutste.com</b>.</p></div>
+ </div>
+</section>
+
+<section class="pane" id="p-agreement">
+ <div class="bar2"><div><div class="kicker">License agreement</div><h3 style="font-size:34px;margin-top:6px" id="agTitle"></h3></div><button class="btn ghost" id="agPrint" hidden type="button">Print or save as PDF</button></div>
+ <div class="chips" id="agChips"></div>
+ <div id="agBody"></div>
+ <p class="fine" style="margin-top:18px">Looking at another state? <select id="agAdd" style="width:auto;display:inline-block;margin:0 6px"></select> or <a href="#" data-goto="call">book a call</a> and tell us where.</p>
+</section>
+
+<section class="pane" id="p-custom">
+ <div class="kicker">Custom recipe</div>
+ <div id="cuBody"></div>
+ <p style="margin-top:22px"><a href="#" class="btn" data-goto="call" data-topic="Custom recipe">Request a custom recipe</a></p>
+</section>
+
+<section class="pane" id="p-coffee">
+ <div class="kicker">Coffee consulting</div>
+ <div id="coBody"></div>
+ <p style="margin-top:22px"><a href="#" class="btn" data-goto="call" data-topic="Coffee consulting">Request coffee consulting</a></p>
+</section>
+
+<section class="pane" id="p-call">
+ <form class="card" id="call-f" novalidate>
+  <h3 style="font-size:38px">Book a call</h3>
+  <p class="fine">Pick up to three times that work for you. We’ll confirm one by email.</p>
+  <div class="times" style="margin-top:18px">
+   <label>First choice<input type="datetime-local" name="t1" required></label>
+   <label>Second choice<input type="datetime-local" name="t2"></label>
+   <label>Third choice<input type="datetime-local" name="t3"></label>
+  </div>
+  <div class="grid">
+   <label class="full">What do you want to talk about?<select name="topic" id="topic"><option>Licensing the Donutste dough</option><option>Custom recipe</option><option>Coffee consulting</option><option>More than one of these</option></select></label>
+   <label>Best phone number<input name="phone" type="tel" autocomplete="tel" required></label>
+   <label>Your time zone<input name="tz" id="tz" readonly></label>
+   <label class="full">Anything we should know? <small>(your shop, menu, kitchen, city)</small><textarea name="notes" rows="4"></textarea></label>
+  </div>
+  <p class="err" id="call-err" role="alert"></p>
+  <button class="btn" type="submit">Request my call</button>
+ </form>
+</section>
+
+<section class="pane" id="p-nda">
+ <div class="bar2"><div class="kicker">Your signed NDA</div><button class="btn ghost" id="ndaPrint" type="button">Print or save as PDF</button></div>
+ <div class="doc" id="ndaBody"></div>
+</section>
+
+</div></div>
+</main>
+
+<footer class="wrap"><span>Donutste Doughnuts LLC · Lake Mary, Florida</span><span>Questions: orders@donutste.com · <a href="/terms/">Terms</a></span></footer>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const api = (body) => fetch('/api/licensing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(async (r) => ({ ok: r.ok, status: r.status, ...(await r.json().catch(() => ({}))) }));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // Portal link: ?t=... from the email. Keep it for this tab only and take it out of the address bar.
+  const u = new URL(location.href);
+  let tok = u.searchParams.get('t');
+  if (tok) { sessionStorage.setItem('lt', tok); u.searchParams.delete('t'); history.replaceState(null, '', u.pathname + u.hash); }
+  else tok = sessionStorage.getItem('lt');
+  if (tok) openPortal(tok); else gate();
+
+  function gate() {
+    let ver = '', states = [];
+    const f = $('#sign'), nda = $('#nda');
+    fetch('/api/licensing?nda=1').then((r) => r.json()).then((d) => {
+      ver = d.version; states = d.states;
+      nda.innerHTML = d.nda;
+      $('#state').insertAdjacentHTML('beforeend', states.map((s) => '<option value="' + s.code + '">' + esc(s.name) + '</option>').join(''));
+      $('#stchecks').innerHTML = states.map((s) => '<label><input type="checkbox" name="st" value="' + s.code + '">' + esc(s.name) + '</label>').join('');
+      $('#state').addEventListener('change', (e) => { const c = f.querySelector('input[name=st][value="' + e.target.value + '"]'); if (c) c.checked = true; });
+      fill();
+    }).catch(() => { nda.textContent = 'We couldn’t load the agreement. Please refresh the page.'; });
+    const map = { SIGNER_FULL_LEGAL_NAME: 'legalName', SIGNER_EMAIL: 'email', BUSINESS_LEGAL_NAME: 'company', SIGNER_TITLE: 'title', STATE: 'state' };
+    function fill() {
+      nda.querySelectorAll('.blank').forEach((b) => {
+        const k = b.dataset.f, n = map[k];
+        let v = n ? f.elements[n].value.trim() : '';
+        if (k === 'STATE' && v) v = (states.find((s) => s.code === v) || {}).name || v;
+        b.textContent = v || (k === 'SIGNED_AT' || k === 'SIGNER_IP' ? 'recorded when you sign' : n === 'company' || n === 'title' ? '(optional)' : '____________');
+      });
+    }
+    f.addEventListener('input', () => { fill(); $('#err').textContent = ''; }); f.addEventListener('change', fill);
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const v = Object.fromEntries(new FormData(f)), err = $('#err'), go = $('#go');
+      err.textContent = '';
+      if (!/\S+\s+\S+/.test(v.legalName || '')) return (err.textContent = 'Please enter your full legal name (first and last).');
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.email || '')) return (err.textContent = 'Please enter a valid email address.');
+      if (!v.state) return (err.textContent = 'Please choose your state.');
+      v.states = [...f.querySelectorAll('input[name=st]:checked')].map((x) => x.value); delete v.st;
+      if (!v.states.length) return (err.textContent = 'Please pick at least one state you’re asking about.');
+      if (!$('#agreeText').checked) return (err.textContent = 'Please check the box to confirm you have read and agree to the NDA.');
+      if ((v.signature || '').trim().toLowerCase() !== v.legalName.trim().toLowerCase()) return (err.textContent = 'Please type your full legal name exactly as in Step 1 to sign.');
+      if (!$('#agree').checked) return (err.textContent = 'Please agree to sign electronically.');
+      go.disabled = true; go.textContent = 'Signing…';
+      const r = await api({ action: 'sign', ...v, agree: true, agreeText: true, ndaVersion: ver }).catch(() => ({ ok: false }));
+      go.disabled = false; go.textContent = 'I agree and sign';
+      if (!r.ok) return (err.textContent = r.error || 'Something went wrong. Please try again.');
+      f.hidden = true; $('#again').hidden = true; $('#sentTo').textContent = v.email; $('#sent').hidden = false; scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    $('#again-f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = e.target.elements.email.value.trim(), m = $('#again-msg');
+      m.textContent = 'Sending…';
+      const r = await api({ action: 'link', email }).catch(() => ({ ok: false }));
+      m.textContent = r.ok ? 'If that email has signed our NDA, a new link is on its way.' : (r.error || 'Something went wrong. Please try again.');
+    });
+  }
+
+  async function openPortal(t) {
+    const r = await fetch('/api/licensing?t=' + encodeURIComponent(t)).then(async (x) => ({ ok: x.ok, ...(await x.json().catch(() => ({}))) })).catch(() => ({ ok: false }));
+    if (!r.ok) {
+      sessionStorage.removeItem('lt'); gate();
+      $('#again-msg').textContent = r.error || 'Your link didn’t work. Enter your email for a new one.';
+      $('#again').scrollIntoView(); return;
+    }
+    $('#gate').style.display = 'none'; $('#portal').style.display = 'block';
+    $('#hpill').textContent = 'Book a call'; $('#hpill').href = '#'; $('#hpill').dataset.goto = 'call';
+    $('#pname').textContent = r.name;
+    $('#pmeta').textContent = [r.company, r.stateName, r.email].filter(Boolean).join(' · ');
+    $('#wm').textContent = (r.name + ' · ' + r.email + '   ').repeat(400);
+    $('#ndaBody').innerHTML = r.nda;
+    const ags = r.agreements || []; let cur = ags[0] && ags[0].code;
+    const renderAg = () => {
+      const a = ags.find((x) => x.code === cur) || ags[0];
+      $('#agChips').innerHTML = ags.length > 1 ? ags.map((x) => '<button type="button" data-st="' + x.code + '" class="' + (x.code === (a && a.code) ? 'on' : '') + '">' + esc(x.name) + '</button>').join('') : '';
+      $('#agAdd').innerHTML = '<option value="">Add another state…</option>' + (r.states || []).filter((s) => !ags.some((x) => x.code === s.code)).map((s) => '<option value="' + s.code + '">' + esc(s.name) + '</option>').join('');
+      if (!a) { $('#agTitle').textContent = 'Your state'; $('#agBody').innerHTML = ''; $('#agPrint').hidden = true; return; }
+      if (a.html) { $('#agTitle').textContent = a.title; $('#agBody').innerHTML = '<div class="doc">' + a.html + '</div>'; $('#agPrint').hidden = false; }
+      else { $('#agTitle').textContent = a.name; $('#agPrint').hidden = true;
+        $('#agBody').innerHTML = '<div class="note">' + esc(a.note || 'This agreement is coming soon.') + ' <a href="#" data-goto="call" style="color:var(--deep);font-weight:700">Book a call</a></div>'; }
+    };
+    renderAg();
+    $('#agChips').addEventListener('click', (e) => { const b = e.target.closest('[data-st]'); if (!b) return; cur = b.dataset.st; renderAg(); logAg(); });
+    $('#agAdd').addEventListener('change', async (e) => {
+      const code = e.target.value; if (!code) return;
+      const res = await api({ action: 'addstate', t, state: code }).catch(() => ({}));
+      if (!res.ok) return;
+      t = res.t; sessionStorage.setItem('lt', t);
+      const n = await fetch('/api/licensing?t=' + encodeURIComponent(t)).then((x) => x.json()).catch(() => null);
+      if (n && n.agreements) { ags.splice(0, ags.length, ...n.agreements); cur = code; renderAg(); logAg(); $('#pmeta').textContent = [n.company, n.stateName, n.email].filter(Boolean).join(' · '); }
+    });
+    $('#cuBody').innerHTML = r.custom && r.custom.html ? '<div class="doc">' + r.custom.html + '</div>'
+      : '<h3 style="font-size:34px;margin:6px 0 10px">Want a recipe that’s 100% yours?</h3><p class="lead" style="max-width:680px">Our chefs will develop an original recipe for your shop, built around your equipment and ingredients, and you own it outright.</p><p style="max-width:680px">Includes an intake call, test bakes, revision rounds and a virtual walkthrough.</p><div class="note" style="margin-top:16px">' + esc((r.custom && r.custom.note) || 'Pricing on request.') + '</div>';
+    $('#coBody').innerHTML = r.coffee && r.coffee.html ? '<div class="doc">' + r.coffee.html + '</div>'
+      : '<h3 style="font-size:34px;margin:6px 0 10px">House syrups and a drink menu, made for your shop</h3><p class="lead" style="max-width:680px">We develop signature syrups and a coffee menu for your shop that you own.</p><div class="note" style="margin-top:16px">Details are coming soon. Book a call and we’ll talk about your menu.</div>';
+    try { $('#tz').value = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+    const logged = {};
+    const log = (doc, state) => { const k = doc + (state || ''); if (logged[k]) return; logged[k] = 1; api({ action: 'view', t, doc, state }).catch(() => {}); };
+    const curAg = () => ags.find((x) => x.code === cur);
+    const logAg = () => { const a = curAg(); if (a && a.html && $('#p-agreement').classList.contains('on')) log('agreement', a.code); };
+    const show = (p) => {
+      document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.p === p));
+      document.querySelectorAll('.pane').forEach((x) => x.classList.toggle('on', x.id === 'p-' + p));
+      if (p === 'deck') log('deck'); if (p === 'agreement') logAg(); if (p === 'nda') log('nda'); if (p === 'custom') log('custom'); if (p === 'coffee') log('coffee');
+    };
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('.tabs button,[data-goto]'); if (!b) return;
+      e.preventDefault(); if (b.dataset.topic) $('#topic').value = b.dataset.topic; show(b.dataset.p || b.dataset.goto); scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    const print = (pane, doc, state) => { delete logged[doc + (state || '')]; log(doc, state); document.querySelectorAll('.pane').forEach((x) => x.classList.toggle('print', x.id === pane)); print0(); };
+    const print0 = () => window.print();
+    $('#agPrint').addEventListener('click', () => print('p-agreement', 'agreementPrint', cur));
+    $('#ndaPrint').addEventListener('click', () => print('p-nda', 'ndaPrint'));
+    show('deck');
+    $('#call-f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target, err = $('#call-err');
+      const fmt = (v) => v ? new Date(v).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+      const times = [f.t1.value, f.t2.value, f.t3.value].map(fmt).filter(Boolean);
+      err.textContent = '';
+      if (!times.length) return (err.textContent = 'Please pick at least one time.');
+      if (!f.phone.value.trim()) return (err.textContent = 'Please add your phone number.');
+      const res = await api({ action: 'call', t, times, phone: f.phone.value, tz: f.tz.value, topic: f.topic.value, notes: f.notes.value }).catch(() => ({ ok: false }));
+      if (!res.ok) return (err.textContent = res.error || 'Something went wrong. Please try again.');
+      f.innerHTML = '<h3 style="font-size:38px">Thank you.</h3><p>We got your call request and will confirm a time by email.</p>';
+    });
+  }
+})();
+</script>
+</body></html>
