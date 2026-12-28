@@ -211,8 +211,11 @@ async function addState(b, req, res) {
   send(res, 200, { ok: true, t: makeToken({ c: p.c, e: p.e, s: codes.join(',') }) });
 }
 
-// ---- Admin (V): emailed sign-in link, no password. Shows portal signers + recent Square orders.
-const ADMIN_HOURS = 12;
+// ---- Admin (V): owner email + password (set by V), or an emailed link for first time / forgot password.
+// Password hash (scrypt) lives on a Square customer record (reference_id donutste-admin-auth), never in plain text.
+const ADMIN_HOURS = 12;          // emailed link sessions
+const ADMIN_PW_DAYS = 30;        // password sessions ("keep me signed in")
+const AUTH_REF = 'donutste-admin-auth';
 const adminEmails = () => String(process.env.ADMIN_EMAILS || [process.env.INQUIRY_TO, process.env.ORDER_BCC].filter(Boolean).join(',')).toLowerCase().split(/[\s,]+/).filter(Boolean);
 function readAdmin(t) {
   const [body, sig] = String(t || '').split('.');
@@ -220,21 +223,65 @@ function readAdmin(t) {
   const want = b64u(crypto.createHmac('sha256', key()).update('admin:' + body).digest());
   if (want.length !== sig.length || !crypto.timingSafeEqual(Buffer.from(want), Buffer.from(sig))) return null;
   let p; try { p = JSON.parse(Buffer.from(body.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString()); } catch { return null; }
-  if (!p || !p.adm || Date.now() - p.iat > ADMIN_HOURS * 36e5 || !adminEmails().includes(p.e)) return null;
+  const life = p && p.pw ? ADMIN_PW_DAYS * 864e5 : ADMIN_HOURS * 36e5;
+  if (!p || !p.adm || Date.now() - p.iat > life || !adminEmails().includes(p.e)) return null;
   return p;
 }
-function makeAdmin(e) { const body = b64u(JSON.stringify({ adm: 1, e, iat: Date.now() })); return body + '.' + b64u(crypto.createHmac('sha256', key()).update('admin:' + body).digest()); }
+function makeAdmin(e, pw) { const body = b64u(JSON.stringify({ adm: 1, e, pw: pw ? 1 : 0, iat: Date.now() })); return body + '.' + b64u(crypto.createHmac('sha256', key()).update('admin:' + body).digest()); }
+async function authRec(email) {
+  const r = await sq('/v2/customers/search', { method: 'POST', body: { limit: 10, query: { filter: { reference_id: { exact: AUTH_REF }, email_address: { exact: email } } } } });
+  return (r.customers || [])[0] || null;
+}
+const authField = (c, k) => ((new RegExp('^' + k + ': (.*)$', 'm')).exec((c && c.note) || '') || [])[1] || '';
+function hashPw(pw, salt) { salt = salt || crypto.randomBytes(16).toString('hex'); return 'scrypt$' + salt + '$' + crypto.scryptSync(pw, salt, 32).toString('hex'); }
+function checkPw(pw, stored) {
+  const [, salt, h] = String(stored || '').split('$');
+  if (!salt || !h) return false;
+  const got = Buffer.from(crypto.scryptSync(pw, salt, 32).toString('hex')), want = Buffer.from(h);
+  return got.length === want.length && crypto.timingSafeEqual(got, want);
+}
+async function saveAuth(email, c, fields) {
+  const cur = { hash: authField(c, 'hash'), fails: authField(c, 'fails'), locked: authField(c, 'locked'), changed: authField(c, 'changed'), ...fields };
+  const note = 'Donutste admin password (scrypt hash only). Do not edit.\n' + Object.entries(cur).map(([k, v]) => k + ': ' + (v || '')).join('\n');
+  if (c) await sq('/v2/customers/' + c.id, { method: 'PUT', body: { note, version: c.version } });
+  else await sq('/v2/customers', { method: 'POST', body: { idempotency_key: uid(), given_name: 'Donutste', family_name: 'Admin login', email_address: email, reference_id: AUTH_REF, note } });
+}
+async function adminPw(b, req, res) {
+  const email = clean(b.email, 160).toLowerCase(), pw = String(b.password || '').slice(0, 200);
+  const fail = () => send(res, 401, { error: 'That email and password don’t match. Use “Email me a link” if you forgot it.' });
+  await new Promise((r) => setTimeout(r, 400));
+  if (!okEmail(email) || !adminEmails().includes(email) || !pw) return fail();
+  const c = await authRec(email);
+  if (!c || !authField(c, 'hash')) return send(res, 401, { error: 'No password set yet. Tap “Email me a link”, open it, then choose “Set password”.' });
+  const locked = Date.parse(authField(c, 'locked') || '') || 0;
+  if (locked > Date.now()) return send(res, 429, { error: 'Too many tries. Wait 15 minutes or use “Email me a link”.' });
+  if (!checkPw(pw, authField(c, 'hash'))) {
+    const n = (parseInt(authField(c, 'fails'), 10) || 0) + 1;
+    await saveAuth(email, c, n >= 5 ? { fails: '0', locked: new Date(Date.now() + 15 * 6e4).toISOString() } : { fails: String(n) });
+    return fail();
+  }
+  if (authField(c, 'fails') !== '0' && authField(c, 'fails') !== '') await saveAuth(email, c, { fails: '0', locked: '' });
+  send(res, 200, { a: makeAdmin(email, true) });
+}
 async function adminLink(b, req, res) {
   const email = clean(b.email, 160).toLowerCase();
   if (okEmail(email) && adminEmails().includes(email)) {
     const l = SITE + '/admin/?a=' + makeAdmin(email);
-    await sendMail(email, 'Your Donutste admin sign-in link', '<div style="font-family:Arial,sans-serif;line-height:1.55"><p>Sign in to the Donutste admin. This link works for ' + ADMIN_HOURS + ' hours.</p><p><a href="' + esc(l) + '">Open the admin</a></p><p style="font-size:13px;color:#7A665A">Requested from IP ' + esc(ipOf(req)) + ' at ' + esc(nyTime()) + '. If this wasn’t you, ignore this email.</p></div>');
+    await sendMail(email, 'Your Donutste admin sign-in link', '<div style="font-family:Arial,sans-serif;line-height:1.55"><p>Sign in to the Donutste admin. This link works for ' + ADMIN_HOURS + ' hours. Once you’re in, tap <b>Set password</b> to choose your own password, so you won’t need a link next time.</p><p><a href="' + esc(l) + '">Open the admin</a></p><p style="font-size:13px;color:#7A665A">Requested from IP ' + esc(ipOf(req)) + ' at ' + esc(nyTime()) + '. If this wasn’t you, ignore this email.</p></div>');
   }
   send(res, 200, { ok: true });
 }
 async function admin(b, req, res) {
   const p = readAdmin(b.a);
   if (!p) return send(res, 401, { error: 'Please sign in again.' });
+  if (b.view === 'me') { const c = await authRec(p.e); return send(res, 200, { email: p.e, hasPw: !!authField(c, 'hash') }); }
+  if (b.view === 'setpw') {
+    const pw = String(b.password || '');
+    if (pw.length < 10 || pw.length > 200) return send(res, 400, { error: 'Use at least 10 characters.' });
+    const c = await authRec(p.e);
+    await saveAuth(p.e, c, { hash: hashPw(pw), fails: '0', locked: '', changed: nyTime() + ' · IP ' + ipOf(req) });
+    return send(res, 200, { ok: true, a: makeAdmin(p.e, true) });
+  }
   if (b.view === 'signers') {
     const out = []; let cursor;
     do {
@@ -292,6 +339,7 @@ module.exports = async (req, res) => {
     if (b.action === 'view') return await view(b, req, res);
     if (b.action === 'addstate') return await addState(b, req, res);
     if (b.action === 'adminlink') return await adminLink(b, req, res);
+    if (b.action === 'adminpw') return await adminPw(b, req, res);
     if (b.action === 'admin') return await admin(b, req, res);
     send(res, 400, { error: 'Unknown action' });
   } catch (e) {
