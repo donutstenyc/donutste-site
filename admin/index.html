@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Donutste Admin</title>
+<style>
+:root{--ink:#22130B;--pink:#FB5588;--deep:#C2185B;--cream:#FBF3EB;--hair:#EADCCF}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--cream);color:var(--ink)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px}h1{font-size:28px;margin:0 0 4px}.fine{color:#7A665A;font-size:14px}
+.card{background:#fff;border:1px solid var(--hair);border-radius:18px;padding:24px;max-width:460px}
+input,select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #D9C9B8;border-radius:10px;background:#FFFCF8}
+input{width:100%;margin:8px 0 12px}
+.btn{font:inherit;font-weight:700;background:var(--pink);color:#fff;border:0;border-radius:999px;padding:11px 20px;cursor:pointer}
+.tabs{display:flex;gap:8px;margin:20px 0 14px;flex-wrap:wrap;align-items:center}
+.tabs button{font:inherit;border:1px solid var(--hair);background:#fff;border-radius:999px;padding:9px 16px;cursor:pointer}.tabs button.on{background:var(--ink);color:#fff}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--hair);border-radius:14px;overflow:hidden;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}th{background:#F6EADF;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+tr.row{cursor:pointer}tr.row:hover{background:#FFF7F9}pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;margin:0;background:#FFFCF8;padding:12px;border-radius:10px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#F6EADF}.tag.ok{background:#DFF5E3}.err{color:#B00020}
+</style></head><body><div class="wrap">
+<h1>Donutste Admin</h1><p class="fine" id="who"></p>
+<div id="login" class="card" hidden>
+ <p>Enter the owner email. We’ll email you a sign-in link that works for 12 hours.</p>
+ <form id="lf"><input type="email" name="email" required autocomplete="email" placeholder="you@donutste.com"><button class="btn">Email my sign-in link</button></form>
+ <p class="fine" id="lmsg"></p>
+</div>
+<div id="app" hidden>
+ <div class="tabs"><button data-v="signers" class="on">Licensing portal</button><button data-v="orders">Orders</button>
+  <span id="ordopts" hidden>&nbsp;Last <select id="days"><option>3</option><option selected>14</option><option>30</option><option>90</option></select> days &nbsp;<select id="src"><option value="">From Square</option><option value="backup">From our backup copy</option></select></span>
+  <button id="out" style="margin-left:auto">Sign out</button></div>
+ <div id="out1"></div>
+</div>
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const api = (b) => fetch('/api/licensing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(async (r) => ({ status: r.status, ...(await r.json().catch(() => ({}))) }));
+  const ny = (d) => d ? new Date(d).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' }) : '';
+  const money = (c) => '$' + (c / 100).toFixed(2);
+  const u = new URL(location.href);
+  let a = u.searchParams.get('a');
+  if (a) { sessionStorage.setItem('adm', a); u.searchParams.delete('a'); history.replaceState(null, '', u.pathname); } else a = sessionStorage.getItem('adm');
+  const login = () => { $('#login').hidden = false; $('#app').hidden = true; };
+  $('#lf').addEventListener('submit', async (e) => { e.preventDefault(); await api({ action: 'adminlink', email: e.target.email.value }).catch(() => {}); $('#lmsg').textContent = 'If that email is an admin, a sign-in link is on its way.'; });
+  if (!a) return login();
+  $('#out').addEventListener('click', () => { sessionStorage.removeItem('adm'); location.reload(); });
+  let view = 'signers';
+  async function load() {
+    $('#ordopts').hidden = view !== 'orders';
+    $('#out1').innerHTML = '<p class="fine">Loading…</p>';
+    const r = await api({ action: 'admin', a, view, days: $('#days').value, source: $('#src').value }).catch(() => ({ status: 0 }));
+    if (r.status === 401) { sessionStorage.removeItem('adm'); return login(); }
+    if (r.error || r.status !== 200) return ($('#out1').innerHTML = '<p class="err">' + esc(r.error || 'Could not load. Square may be down.') + '</p>');
+    if (view === 'signers') {
+      const s = r.signers || [];
+      $('#out1').innerHTML = '<p class="fine">' + s.length + ' signed NDA' + (s.length === 1 ? '' : 's') + '. Tap a row for the full record and access log.</p><table><tr><th>Signed</th><th>Name</th><th>Business</th><th>States</th><th>Email / phone</th><th>Last activity</th></tr>' +
+        s.map((c, i) => { const g = (k) => ((new RegExp('^' + k + ': (.*)$', 'm')).exec(c.note) || [])[1] || ''; const log = c.note.split('ACCESS LOG')[1] || ''; const last = log.trim().split('\n').pop() || '';
+          return '<tr class="row" data-i="' + i + '"><td>' + esc(ny(c.created)) + '</td><td><b>' + esc(c.name) + '</b>' + (/^Email verified: not yet/m.test(c.note) ? '' : ' <span class="tag ok">email verified</span>') + '</td><td>' + esc(c.company) + '</td><td>' + esc(g('States of interest') || g('Business state')) + '</td><td>' + esc(c.email) + '<br>' + esc(c.phone) + '</td><td>' + esc(last.replace(/\(New York time\)/, '')) + '</td></tr><tr hidden id="d' + i + '"><td colspan="6"><pre>' + esc(c.note) + '</pre></td></tr>'; }).join('') + '</table>';
+      $('#out1').querySelectorAll('tr.row').forEach((tr) => tr.addEventListener('click', () => { const d = $('#d' + tr.dataset.i); d.hidden = !d.hidden; }));
+    } else {
+      const o = r.orders || [];
+      const tot = o.filter((x) => x.state !== 'CANCELED').reduce((n, x) => n + x.total, 0);
+      $('#out1').innerHTML = '<p class="fine">' + o.length + ' orders in the last ' + r.days + ' days · ' + money(tot) + (r.source === 'backup' ? ' (from our backup copy of website orders; Square not used). Completed orders clear out automatically 30 days after pickup.' : ' (all Square locations).') + ' <button class="btn" id="csv" style="padding:6px 14px;font-size:13px">Download CSV</button></p><table><tr><th>Created</th><th>Customer</th><th>Items</th><th>Pickup</th><th>Location</th><th>Total</th><th>Status</th>' + (r.source === 'backup' ? '<th></th>' : '') + '</tr>' +
+        o.map((x) => '<tr><td>' + esc(ny(x.created)) + '</td><td><b>' + esc(x.name) + '</b><br>' + esc(x.email) + '<br>' + esc(x.phone) + '</td><td>' + x.items.map(esc).join('<br>') + (x.note ? '<br><i>' + esc(x.note) + '</i>' : '') + '</td><td>' + esc(ny(x.pickup)) + '</td><td>' + esc(x.location) + '</td><td>' + money(x.total) + '</td><td><span class="tag' + (x.paid ? ' ok' : '') + '">' + esc(x.state) + (x.paid ? ' · paid' : '') + '</span></td>' + (r.source === 'backup' ? '<td style="white-space:nowrap"><button data-op="' + (x.state === 'COMPLETED' ? 'reopen' : 'complete') + '" data-id="' + esc(x.id) + '">' + (x.state === 'COMPLETED' ? 'Reopen' : 'Mark completed') + '</button> <button data-op="delete" data-id="' + esc(x.id) + '">Delete</button></td>' : '') + '</tr>').join('') + '</table>';
+      $('#out1').querySelectorAll('[data-op]').forEach((btn) => btn.addEventListener('click', async () => {
+        if (btn.dataset.op === 'delete' && !confirm('Delete this saved order copy? (Square is not changed.)')) return;
+        const x = await api({ action: 'admin', a, view: 'orderop', op: btn.dataset.op, id: btn.dataset.id }).catch(() => ({}));
+        if (x.ok) load(); else alert(x.error || 'Could not update.');
+      }));
+      $('#csv').addEventListener('click', () => {
+        const rows = [['created', 'customer', 'email', 'phone', 'items', 'pickup', 'location', 'total', 'status', 'order id']].concat(o.map((x) => [ny(x.created), x.name, x.email, x.phone, x.items.join('; '), ny(x.pickup), x.location, (x.total / 100).toFixed(2), x.state, x.id]));
+        const blob = new Blob([rows.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' });
+        const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = 'donutste-orders.csv'; l.click();
+      });
+    }
+  }
+  document.querySelectorAll('.tabs [data-v]').forEach((b) => b.addEventListener('click', () => { view = b.dataset.v; document.querySelectorAll('.tabs [data-v]').forEach((x) => x.classList.toggle('on', x === b)); load(); }));
+  $('#days').addEventListener('change', load); $('#src').addEventListener('change', load);
+  $('#app').hidden = false; $('#who').textContent = 'Signed in with your emailed link.';
+  load();
+})();
+</script>
+</div></body></html>
