@@ -23,6 +23,12 @@ const ipOf = (req) => String(req.headers['x-forwarded-for'] || req.socket?.remot
 const uaOf = (req) => clean(req.headers['user-agent'], 200);
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
+// Name parts: letters (any language), spaces, hyphens, apostrophes, periods. Capitals are fixed only when a part was
+// typed all lowercase or ALL CAPS, so names like McDonald, DeSantis or van der Berg stay exactly as typed.
+const namePart = (x) => String(x || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+const okPart = (x, min) => /^[\p{L}\p{M}]+(?:[ '’.\-][\p{L}\p{M}]*)*$/u.test(x) && (x.match(/\p{L}/gu) || []).length >= min;
+const fixCaps = (x) => (x === x.toLowerCase() || x === x.toUpperCase()) ? x.toLowerCase().replace(/(^|[ \-'’.])(\p{L})/gu, (m, a, c) => a + c.toUpperCase()) : x;
+const sigNorm = (x) => String(x || '').normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
 function key() { return crypto.createHash('sha256').update('donutste-licensing:' + (process.env.LICENSING_SECRET || process.env.SQUARE_ACCESS_TOKEN || '')).digest(); }
 const b64u = (b) => Buffer.from(b).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 function makeToken(p) { const body = b64u(JSON.stringify({ ...p, iat: Date.now() })); return body + '.' + b64u(crypto.createHmac('sha256', key()).update(body).digest()); }
@@ -69,7 +75,7 @@ async function addLine(customerId, line, edit) {
 }
 
 function filledNda(f, when) {
-  const v = { SIGNER_FULL_LEGAL_NAME: f.legalName, SIGNER_EMAIL: f.email, BUSINESS_LEGAL_NAME: f.company || '(none)', SIGNER_TITLE: f.title || '(none)',
+  const v = { SIGNER_FULL_LEGAL_NAME: f.legalName, SIGNER_EMAIL: f.email, BUSINESS_LEGAL_NAME: f.company, SIGNER_TITLE: f.title, SIGNER_PHONE: f.phone, SIGNER_CITY: f.city,
     STATE: stateName(f.state), SIGNED_AT: when + ' (New York time)', SIGNER_IP: f.ip };
   return ndaText().replace(/<span class="blank" data-f="([A-Z_]+)">\{\{[A-Z_]+\}\}<\/span>/g, (m, k) => '<b style="background:#FFF1C9">' + esc(v[k] != null ? v[k] : '') + '</b>')
     .replace('Checkbox: ☐', 'Checkbox: ☑');
@@ -77,7 +83,7 @@ function filledNda(f, when) {
 function signedCopy(f, when, ver) {
   return '<div style="font-family:Georgia,serif;color:#22130B;max-width:720px;margin:0 auto;line-height:1.55">' + filledNda(f, when) +
     '<hr style="margin:28px 0;border:0;border-top:1px solid #E8DACB"><p style="font-family:Arial,sans-serif;font-size:14px">' +
-    '<b>Signed electronically</b><br>Full legal name: ' + esc(f.legalName) + '<br>Signature (typed): ' + esc(f.signature) +
+    '<b>Signed electronically</b><br>Full legal name: ' + esc(f.legalName) + '<br>Signature (typed): ' + esc(f.signature) + ' (matches full legal name)' +
     (f.title ? '<br>Title: ' + esc(f.title) : '') + '<br>Business: ' + esc(f.company || '(none)') + '<br>Email: ' + esc(f.email) + (f.phone ? '<br>Phone: ' + esc(f.phone) : '') +
     '<br>Business state: ' + esc(stateName(f.state)) + (f.city ? '<br>City: ' + esc(f.city) : '') +
     '<br>Signed: ' + esc(when) + ' (New York time)<br>IP address: ' + esc(f.ip) + '<br>NDA version: ' + esc(ver) + '</p></div>';
@@ -85,17 +91,24 @@ function signedCopy(f, when, ver) {
 
 async function sign(b, req, res) {
   const f = {
-    legalName: clean(b.legalName, 120), email: clean(b.email, 160).toLowerCase(), company: clean(b.company, 120), title: clean(b.title, 80),
+    first: fixCaps(namePart(clean(b.first, 40))), middle: b.noMiddle === true ? '' : fixCaps(namePart(clean(b.middle, 40))), last: fixCaps(namePart(clean(b.last, 60))), email: clean(b.email, 160).toLowerCase(), company: clean(b.company, 120), title: clean(b.title, 80),
     phone: clean(b.phone, 40), state: clean(b.state, 4).toUpperCase(), city: clean(b.city, 80), signature: clean(b.signature, 120),
     ip: ipOf(req), ua: uaOf(req),
   };
+  f.legalName = [f.first, f.middle, f.last].filter(Boolean).join(' ');
+  f.phoneDigits = f.phone.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
   f.states = codesOf((Array.isArray(b.states) ? b.states.join(',') : b.states) || f.state);
-  if (!okLegalName(f.legalName)) return send(res, 400, { error: 'Please enter your full legal name (first and last).' });
+  if (!okPart(f.first, 2) || !okPart(f.last, 2)) return send(res, 400, { error: 'Please enter your first and last legal name (letters only, at least 2 letters each).' });
+  if (!f.middle && b.noMiddle !== true) return send(res, 400, { error: 'Please enter your middle name, or check “I have no middle name”.' });
+  if (f.middle && !okPart(f.middle, 1)) return send(res, 400, { error: 'Please enter your middle name using letters only.' });
   if (!okEmail(f.email)) return send(res, 400, { error: 'Please enter a valid email address.' });
-  if (f.company && !f.title) return send(res, 400, { error: 'Please add your title at the business (for example Owner).' });
+  if (f.phoneDigits.length !== 10) return send(res, 400, { error: 'Please enter a 10-digit phone number.' });
+  if (!f.company) return send(res, 400, { error: 'Please enter the business legal name.' });
+  if (!f.title) return send(res, 400, { error: 'Please add your title at the business (for example Owner).' });
+  if (!f.city) return send(res, 400, { error: 'Please enter your city.' });
   if (!DOCS.states[f.state]) return send(res, 400, { error: 'Please choose the state your business is in.' });
   if (!f.states.length) return send(res, 400, { error: 'Please choose at least one state you are asking about.' });
-  if (f.signature.toLowerCase() !== f.legalName.toLowerCase()) return send(res, 400, { error: 'Please type your full legal name exactly as above to sign.' });
+  if (sigNorm(f.signature) !== sigNorm(f.legalName)) return send(res, 400, { error: 'Your signature must match your full legal name: ' + f.legalName });
   if (b.agree !== true) return send(res, 400, { error: 'Please check the box to agree to the NDA.' });
   if (b.agreeText !== true) return send(res, 400, { error: 'Please confirm you are authorized to sign.' });
   if (b.ndaVersion && b.ndaVersion !== ndaVersion()) return send(res, 409, { error: 'The NDA was just updated. Please reload the page and review it again.' });
@@ -113,9 +126,9 @@ async function sign(b, req, res) {
   const to = process.env.INQUIRY_TO || process.env.ORDER_BCC;
   if (to) await sendMail(to, 'Licensing NDA signed: ' + f.legalName + ' (' + (f.company ? f.company + ', ' : '') + stateName(f.state) + ')', copy);
   const link = SITE + '/licensing/?t=' + makeToken({ c: id, e: f.email, s: f.states.join(',') });
-  const ok = await sendMail(f.email, 'Your Donutste licensing portal link',
+  const ok = await sendMail(f.email, 'Your Artisan Recipe Licensing portal link',
     '<div style="font-family:Arial,sans-serif;color:#22130B;max-width:620px;margin:0 auto;line-height:1.55"><p>Hi ' + esc(parts[0]) + ',</p>' +
-    '<p>Thank you for signing the Donutste confidentiality agreement. Use this private link to open the licensing portal. It works for ' + LINK_DAYS + ' days and only for you, so please don’t forward it.</p>' +
+    '<p>Thank you for signing the confidentiality agreement. Use this private link to open the licensing portal. It works for ' + LINK_DAYS + ' days and only for you, so please don’t forward it.</p>' +
     '<p style="margin:26px 0"><a href="' + esc(link) + '" style="background:#FB5588;color:#fff;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:bold">Open the licensing portal</a></p>' +
     '<p style="font-size:13px;color:#7A665A">Your signed copy of the NDA is below for your records.</p></div>' + copy);
   console.log('licensing nda signed', id, f.state);
@@ -134,7 +147,7 @@ async function link(b, req, res) {
   const c = await findSigner(email).catch((e) => { console.error('nda search', e.message); return null; });
   if (c) {
     const l = SITE + '/licensing/?t=' + makeToken({ c: c.id, e: email, s: interestOf(c.note).join(',') });
-    await sendMail(email, 'Your Donutste licensing portal link', '<div style="font-family:Arial,sans-serif;color:#22130B;line-height:1.55"><p>Here is your private link to the Donutste licensing portal. It works for ' + LINK_DAYS + ' days.</p><p><a href="' + esc(l) + '">Open the licensing portal</a></p></div>');
+    await sendMail(email, 'Your Artisan Recipe Licensing portal link', '<div style="font-family:Arial,sans-serif;color:#22130B;line-height:1.55"><p>Here is your private link to the Artisan Recipe Licensing portal. It works for ' + LINK_DAYS + ' days.</p><p><a href="' + esc(l) + '">Open the licensing portal</a></p></div>');
   }
   // Same answer either way, so the form can't be used to check who has signed.
   send(res, 200, { ok: true });
@@ -187,8 +200,12 @@ async function call(b, req, res) {
   const p = readToken(b.t);
   if (!p) return send(res, 401, { error: 'Your link expired. Please request a new one.' });
   const times = (Array.isArray(b.times) ? b.times : []).map((x) => clean(x, 60)).filter(Boolean).slice(0, 3);
-  const topic = clean(b.topic, 60), phone = clean(b.phone, 40), notes = clean(b.notes, 1200), tz = clean(b.tz, 60);
+  const TOPICS = ['Custom recipe', 'Coffee consulting', 'Licensing the artisan dough recipe'];
+  const picked = (Array.isArray(b.topics) ? b.topics : [b.topics || b.topic]).map((x) => clean(x, 60)).filter((x) => TOPICS.includes(x));
+  const topic = TOPICS.filter((x) => picked.includes(x)).join(', '), phone = clean(b.phone, 40), notes = clean(b.notes, 1200), tz = clean(b.tz, 60);
   if (!times.length) return send(res, 400, { error: 'Please pick at least one time that works for you.' });
+  if (!topic) return send(res, 400, { error: 'Please tick at least one thing you want to talk about.' });
+  if (phone.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '').length !== 10) return send(res, 400, { error: 'Please enter a 10-digit phone number.' });
   if (!phone) return send(res, 400, { error: 'Please add a phone number for the call.' });
   const when = nyTime();
   const cust = await addLine(p.c, 'Call requested ' + when + (topic ? ' [' + topic + ']' : '') + ': ' + times.join(' | ') + ' · ' + phone);
@@ -196,8 +213,8 @@ async function call(b, req, res) {
   const lines = ['LICENSING CALL REQUEST', 'Name: ' + name, 'Business: ' + (cust.company_name || ''), 'Email: ' + p.e, 'Phone: ' + phone, topic && 'Topic: ' + topic, 'States: ' + codesOf(p.s).map(stateName).join(', '),
     'Preferred times' + (tz ? ' (' + tz + ')' : '') + ':', ...times.map((x, i) => '  ' + (i + 1) + '. ' + x), notes && 'Notes: ' + notes, 'Requested: ' + when + ' (New York time)'].filter(Boolean);
   const to = process.env.INQUIRY_TO || process.env.ORDER_BCC;
-  if (to) await sendMail(to, 'Licensing call request' + (topic && topic !== 'Licensing the Donutste dough' ? ' (' + topic.toLowerCase() + ')' : '') + ': ' + name, '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5">' + lines.map(esc).join('<br>') + '</div>');
-  await sendMail(p.e, 'We got your Donutste call request', '<div style="font-family:Arial,sans-serif;color:#22130B;line-height:1.55"><p>Hi ' + esc(cust.given_name || '') + ',</p><p>Thank you. We got your call request and will confirm one of these times by email:</p><p>' + times.map(esc).join('<br>') + '</p><p>Welcome home.</p></div>');
+  if (to) await sendMail(to, 'Licensing call request' + (topic ? ' (' + topic.toLowerCase() + ')' : '') + ': ' + name, '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5">' + lines.map(esc).join('<br>') + '</div>');
+  await sendMail(p.e, 'We got your call request: Artisan Recipe Licensing', '<div style="font-family:Arial,sans-serif;color:#22130B;line-height:1.55"><p>Hi ' + esc(cust.given_name || '') + ',</p><p>Thank you. We got your call request and will confirm one of these times by email:</p><p>' + times.map(esc).join('<br>') + '</p><p>Welcome home.</p></div>');
   send(res, 200, { ok: true });
 }
 
