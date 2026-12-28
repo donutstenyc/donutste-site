@@ -17,6 +17,19 @@ table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(-
 th,td{padding:10px 12px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:top}th{background:#F6EADF;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
 tr.row{cursor:pointer}tr.row:hover{background:#FFF7F9}pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;margin:0;background:#FFFCF8;padding:12px;border-radius:10px}
 .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#F6EADF}.tag.ok{background:#DFF5E3}.err{color:#B00020}
+body{font-size:16px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}.tools input,.tools select{margin:0;width:auto;flex:1;min-width:180px}
+.sg{background:#fff;border:1px solid var(--hair);border-radius:16px;margin:0 0 12px;overflow:hidden}
+.sg .top{display:grid;grid-template-columns:1fr auto;gap:10px;padding:16px 18px;cursor:pointer;align-items:center}
+.sg .nm{font-size:19px;font-weight:700}.sg .sub{color:#7A665A;font-size:14px;margin-top:2px}
+.chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:999px;background:#F6EADF;margin:6px 6px 0 0}.chip.pk{background:#FFE1EA;color:#9C1446}.chip.gr{background:#DFF5E3;color:#1D6B32}
+.sg select{margin:0;font-size:14px;padding:6px 10px}
+.det{border-top:1px solid var(--hair);padding:16px 18px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));background:#FFFCF8}
+.box{background:#fff;border:1px solid var(--hair);border-radius:12px;padding:14px 16px}.box h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#7A665A}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:15px}.kv b{font-weight:600;color:#7A665A}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.acts a,.acts button{font:inherit;font-size:14px;text-decoration:none;border:1px solid var(--hair);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--ink)}.acts .p{background:var(--pink);color:#fff;border-color:var(--pink)}
+.tl{list-style:none;margin:0;padding:0;font-size:14px}.tl li{padding:6px 0;border-bottom:1px dashed var(--hair);display:grid;grid-template-columns:130px 1fr;gap:8px}.tl li:last-child{border:0}.tl time{color:#7A665A}
+details{font-size:13px;color:#7A665A}
 </style></head><body><div class="wrap">
 <h1>Donutste Admin</h1><p class="fine" id="who"></p>
 <div id="login" class="card" hidden>
@@ -82,10 +95,51 @@ tr.row{cursor:pointer}tr.row:hover{background:#FFF7F9}pre{white-space:pre-wrap;f
     if (r.error || r.status !== 200) return ($('#out1').innerHTML = '<p class="err">' + esc(r.error || 'Could not load. Square may be down.') + '</p>');
     if (view === 'signers') {
       const s = r.signers || [];
-      $('#out1').innerHTML = '<p class="fine">' + s.length + ' signed NDA' + (s.length === 1 ? '' : 's') + '. Tap a row for the full record and access log.</p><table><tr><th>Signed</th><th>Name</th><th>Business</th><th>States</th><th>Email / phone</th><th>Last activity</th></tr>' +
-        s.map((c, i) => { const g = (k) => ((new RegExp('^' + k + ': (.*)$', 'm')).exec(c.note) || [])[1] || ''; const log = c.note.split('ACCESS LOG')[1] || ''; const last = log.trim().split('\n').pop() || '';
-          return '<tr class="row" data-i="' + i + '"><td>' + esc(ny(c.created)) + '</td><td><b>' + esc(c.name) + '</b>' + (/^Email verified: not yet/m.test(c.note) ? '' : ' <span class="tag ok">email verified</span>') + '</td><td>' + esc(c.company) + '</td><td>' + esc(g('States of interest') || g('Business state')) + '</td><td>' + esc(c.email) + '<br>' + esc(c.phone) + '</td><td>' + esc(last.replace(/\(New York time\)/, '')) + '</td></tr><tr hidden id="d' + i + '"><td colspan="6"><pre>' + esc(c.note) + '</pre></td></tr>'; }).join('') + '</table>';
-      $('#out1').querySelectorAll('tr.row').forEach((tr) => tr.addEventListener('click', () => { const d = $('#d' + tr.dataset.i); d.hidden = !d.hidden; }));
+      const g = (c, k) => ((new RegExp('^' + k + ': (.*)$', 'm')).exec(c.note) || [])[1] || '';
+      const cap = (x) => (x === x.toLowerCase() || x === x.toUpperCase()) ? x.toLowerCase().replace(/(^|[ \-'’])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : x;
+      const phone = (x) => { const d = String(x || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : x; };
+      const tm = /([A-Z][a-z]{2} \d{1,2}, \d{4}, \d{1,2}:\d{2}(?::\d{2})? [AP]M(?: [A-Z]{2,4})?)/;
+      const short = (t) => t.replace(/, \d{4},/, ',').replace(/:\d{2} ([AP]M)/, ' $1').replace(/ E[SD]T$/, '');
+      const rows = s.map((c) => {
+        const lines = c.note.split('\n');
+        const acts = lines.filter((l) => /^(Opened|Viewed|Printed|Call requested|Added state)/.test(l)).map((l) => { const m = tm.exec(l); return { t: m ? m[1] : '', what: l.replace(tm, '').replace(/ · IP [^·]+$/, '').replace(/\s+:/, ':').trim() }; }).reverse();
+        const calls = lines.filter((l) => l.startsWith('Call requested')).map((l) => { const m = /\[([^\]]+)\]: (.*) · (.*)$/.exec(l) || /: (.*) · (.*)$/.exec(l); return m && m.length === 4 ? { topics: m[1].split(/,\s*/), times: m[2].split(' | '), phone: m[3] } : { topics: [], times: [l.replace(/^Call requested /, '')], phone: '' }; }).reverse();
+        const states = (g(c, 'States of interest') || g(c, 'Business state')).split(/,\s*/).filter(Boolean);
+        const status = (g(c, 'Status').split(' (set')[0]) || (calls.length ? 'Call requested' : 'New');
+        return { c, name: cap(g(c, 'Full legal name') || c.name), biz: g(c, 'Business') || c.company, title: g(c, 'Title'), email: g(c, 'Email') || c.email, ph: phone(g(c, 'Phone') || c.phone), city: g(c, 'City'), bstate: g(c, 'Business state'),
+          verified: !/^Email verified: not yet/m.test(c.note), signed: g(c, 'Signed').replace(' (New York time)', ''), sig: g(c, 'Signature \\(typed\\)'), ver: g(c, 'NDA version'), ip: g(c, 'IP'), dev: g(c, 'Device'), states, acts, calls, status };
+      });
+      const ST = ['New', 'Call requested', 'Contacted', 'License sent', 'Signed', 'Not a fit'];
+      $('#out1').innerHTML = '<div class="tools"><input id="q" placeholder="Search name, business, email, city"><select id="fs"><option value="">All statuses</option>' + ST.map((x) => '<option>' + x + '</option>').join('') + '</select></div><p class="fine" id="cnt"></p><div id="list"></div>';
+      const render = () => {
+        const q = $('#q').value.trim().toLowerCase(), fs = $('#fs').value;
+        const show = rows.filter((x) => (!fs || x.status === fs) && (!q || [x.name, x.biz, x.email, x.city, x.ph].join(' ').toLowerCase().includes(q)));
+        $('#cnt').textContent = show.length + ' of ' + rows.length + ' signed NDA' + (rows.length === 1 ? '' : 's') + '. Tap a name for details.';
+        $('#list').innerHTML = show.map((x) => { const i = rows.indexOf(x); return '<div class="sg"><div class="top" data-i="' + i + '"><div><div class="nm">' + esc(x.name) + (x.verified ? ' <span class="chip gr">email verified</span>' : '') + (x.calls.length ? ' <span class="chip pk">call requested</span>' : '') + '</div><div class="sub">' + esc([x.biz, x.title].filter(Boolean).join(' · ')) + (x.city || x.bstate ? ' · ' + esc([x.city, x.bstate].filter(Boolean).join(', ')) : '') + ' · signed ' + esc(short(x.signed)) + '</div><div>' + x.states.map((st) => '<span class="chip">' + esc(st) + '</span>').join('') + '</div></div>' +
+          '<select data-st="' + esc(x.c.id) + '">' + ST.map((o) => '<option' + (o === x.status ? ' selected' : '') + '>' + o + '</option>').join('') + '</select></div>' +
+          '<div class="det" hidden id="d' + i + '">' +
+           '<div class="box"><h4>Contact</h4><div class="kv"><b>Email</b><span>' + esc(x.email) + '</span><b>Phone</b><span>' + esc(x.ph) + '</span><b>Business</b><span>' + esc(x.biz) + '</span><b>Title</b><span>' + esc(x.title) + '</span><b>City</b><span>' + esc(x.city) + '</span><b>State</b><span>' + esc(x.bstate) + '</span></div><div class="acts">' + (x.ph ? '<a class="p" href="tel:' + esc(String(x.ph).replace(/[^\d+]/g, '')) + '">Call</a>' : '') + '<a href="mailto:' + esc(x.email) + '">Email</a></div></div>' +
+           '<div class="box"><h4>Call requests</h4>' + (x.calls.length ? x.calls.map((k) => '<div style="margin-bottom:10px">' + k.topics.map((t) => '<span class="chip pk">' + esc(t) + '</span>').join('') + '<ul style="margin:6px 0 0;padding-left:18px">' + k.times.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></div>').join('') : '<p class="fine" style="margin:0">None yet.</p>') + '</div>' +
+           '<div class="box"><h4>Signature</h4><div class="kv"><b>Signed</b><span>' + esc(x.signed) + '</span><b>Typed name</b><span>' + esc(x.sig) + '</span><b>NDA</b><span>' + esc(x.ver.split(' (')[0]) + '</span></div><div class="acts"><button class="p" data-nda="' + esc(x.c.id) + '">View / print signed NDA</button></div><details style="margin-top:10px"><summary>Technical details</summary>IP ' + esc(x.ip) + '<br>' + esc(x.dev) + '<br>' + esc(x.ver) + '</details></div>' +
+           '<div class="box"><h4>Activity (newest first)</h4><ul class="tl">' + (x.acts.length ? x.acts.map((a) => '<li><time>' + esc(short(a.t)) + '</time><span>' + esc(a.what) + '</span></li>').join('') : '<li><span>No activity yet.</span></li>') + '</ul></div>' +
+          '</div></div>'; }).join('');
+      };
+      render(); $('#q').addEventListener('input', render); $('#fs').addEventListener('change', render);
+      $('#out1').addEventListener('click', async (e) => {
+        const top = e.target.closest('.top'); const nb = e.target.closest('[data-nda]');
+        if (nb) {
+          const w = window.open('', '_blank'); if (w) w.document.write('<p style="font-family:sans-serif">Loading…</p>');
+          const x = await api({ action: 'admin', a, view: 'nda', id: nb.dataset.nda }).catch(() => ({}));
+          if (!w) return alert('Please allow pop-ups to open the NDA.');
+          w.document.open(); w.document.write('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Signed NDA</title><body style="margin:24px"><p style="font-family:sans-serif"><button onclick="print()">Print or save as PDF</button></p>' + (x.html || '<p>Could not load.</p>') + '</body>'); w.document.close(); return;
+        }
+        if (top && !e.target.closest('select')) { const d = $('#d' + top.dataset.i); d.hidden = !d.hidden; }
+      });
+      $('#out1').addEventListener('change', async (e) => {
+        const sel = e.target.closest('[data-st]'); if (!sel) return;
+        const x = await api({ action: 'admin', a, view: 'status', id: sel.dataset.st, status: sel.value }).catch(() => ({}));
+        const row = rows.find((y) => y.c.id === sel.dataset.st); if (x.ok && row) row.status = sel.value; else alert(x.error || 'Could not save the status.');
+      });
     } else {
       const o = r.orders || [];
       const tot = o.filter((x) => x.state !== 'CANCELED').reduce((n, x) => n + x.total, 0);
