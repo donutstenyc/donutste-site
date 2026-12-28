@@ -4,6 +4,7 @@ const { sq, LOCATION_ID, POPUP_LOCATION_ID, uid, getMenu, zonedISO, todayIn, now
 const manualPopup = require('../popup.json');
 const { findDiscount } = require('./_lib/discount');
 const { sendMail, orderEmail } = require('./_lib/mail');
+const { saveOrder } = require('./_lib/backup');
 const MAX_DAYS_AHEAD = 45;
 
 module.exports = async (req, res) => {
@@ -73,6 +74,9 @@ module.exports = async (req, res) => {
     const o = order.order;
 
     const confirm = async (receiptUrl) => {
+      await saveOrder({ id: o.id, created_at: o.created_at, state: 'PAID', location: D.popup ? 'Pop-up' : D.name, total: Number(o.total_money.amount), paid: true,
+        name: String(name).slice(0, 255), email: String(email).slice(0, 255), phone: String(phone).slice(0, 32), pickup: pickupAt,
+        note: 'Pickup ' + D.name + ' ' + date, items: (o.line_items || []).map((l) => l.quantity + ' × ' + l.name), receipt_url: receiptUrl || '' });
       try {
         const [yy, mo, dd] = date.split('-').map(Number);
         const dateLabel = new Date(Date.UTC(yy, mo - 1, dd)).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
