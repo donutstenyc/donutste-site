@@ -20,14 +20,19 @@ tr.row{cursor:pointer}tr.row:hover{background:#FFF7F9}pre{white-space:pre-wrap;f
 </style></head><body><div class="wrap">
 <h1>Donutste Admin</h1><p class="fine" id="who"></p>
 <div id="login" class="card" hidden>
- <p>Enter the owner email. We’ll email you a sign-in link that works for 12 hours.</p>
- <form id="lf"><input type="email" name="email" required autocomplete="email" placeholder="you@donutste.com"><button class="btn">Email my sign-in link</button></form>
+ <form id="lf"><label>Owner email<input type="email" name="email" required autocomplete="username" placeholder="you@donutste.com"></label>
+ <label>Password<input type="password" name="password" autocomplete="current-password"></label>
+ <label class="fine" style="display:flex;gap:8px;align-items:center;margin:0 0 14px"><input type="checkbox" name="keep" checked style="width:auto;margin:0"> Keep me signed in on this device for 30 days</label>
+ <button class="btn">Sign in</button></form>
  <p class="fine" id="lmsg"></p>
+ <p class="fine">First time, or forgot your password? <a href="#" id="lnk">Email me a sign-in link</a>. Open it, then tap <b>Set password</b>.</p>
 </div>
 <div id="app" hidden>
  <div class="tabs"><button data-v="signers" class="on">Licensing portal</button><button data-v="orders">Orders</button>
   <span id="ordopts" hidden>&nbsp;Last <select id="days"><option>3</option><option selected>14</option><option>30</option><option>90</option></select> days &nbsp;<select id="src"><option value="">From Square</option><option value="backup">From our backup copy</option></select></span>
-  <button id="out" style="margin-left:auto">Sign out</button></div>
+  <button id="setpw" style="margin-left:auto">Set password</button><button id="out">Sign out</button></div>
+ <div id="pwbox" class="card" hidden style="margin-bottom:16px"><p id="pwnote" style="margin-top:0">Choose your admin password (at least 10 characters). After this you sign in with your email and password, no link needed.</p>
+  <form id="pf"><input type="password" name="p1" required minlength="10" autocomplete="new-password" placeholder="New password"><input type="password" name="p2" required minlength="10" autocomplete="new-password" placeholder="Type it again"><button class="btn">Save password</button> <button type="button" id="pwx" style="font:inherit;background:none;border:0;cursor:pointer">Cancel</button></form><p class="fine" id="pmsg"></p></div>
  <div id="out1"></div>
 </div>
 <script>
@@ -38,18 +43,42 @@ tr.row{cursor:pointer}tr.row:hover{background:#FFF7F9}pre{white-space:pre-wrap;f
   const ny = (d) => d ? new Date(d).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' }) : '';
   const money = (c) => '$' + (c / 100).toFixed(2);
   const u = new URL(location.href);
+  const store = (t, keep) => { sessionStorage.removeItem('adm'); localStorage.removeItem('adm'); (keep ? localStorage : sessionStorage).setItem('adm', t); };
+  const forget = () => { sessionStorage.removeItem('adm'); localStorage.removeItem('adm'); };
   let a = u.searchParams.get('a');
-  if (a) { sessionStorage.setItem('adm', a); u.searchParams.delete('a'); history.replaceState(null, '', u.pathname); } else a = sessionStorage.getItem('adm');
+  if (a) { store(a, false); u.searchParams.delete('a'); history.replaceState(null, '', u.pathname); } else a = sessionStorage.getItem('adm') || localStorage.getItem('adm');
   const login = () => { $('#login').hidden = false; $('#app').hidden = true; };
-  $('#lf').addEventListener('submit', async (e) => { e.preventDefault(); await api({ action: 'adminlink', email: e.target.email.value }).catch(() => {}); $('#lmsg').textContent = 'If that email is an admin, a sign-in link is on its way.'; });
+  $('#lf').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = e.target;
+    if (!f.password.value) { $('#lmsg').textContent = 'Enter your password, or use the email link below.'; return; }
+    $('#lmsg').textContent = 'Signing in…';
+    const r = await api({ action: 'adminpw', email: f.email.value, password: f.password.value }).catch(() => ({}));
+    if (r.a) { store(r.a, f.keep.checked); location.reload(); } else $('#lmsg').textContent = r.error || 'Could not sign in. Try again.';
+  });
+  $('#lnk').addEventListener('click', async (e) => {
+    e.preventDefault(); const em = $('#lf').email.value;
+    if (!em) { $('#lmsg').textContent = 'Type the owner email first, then tap the link again.'; return; }
+    await api({ action: 'adminlink', email: em }).catch(() => {}); $('#lmsg').textContent = 'If that email is an admin, a sign-in link is on its way. It works for 12 hours.';
+  });
   if (!a) return login();
-  $('#out').addEventListener('click', () => { sessionStorage.removeItem('adm'); location.reload(); });
+  $('#out').addEventListener('click', () => { forget(); location.reload(); });
+  $('#setpw').addEventListener('click', () => { $('#pwbox').hidden = false; });
+  $('#pwx').addEventListener('click', () => { $('#pwbox').hidden = true; });
+  $('#pf').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = e.target;
+    if (f.p1.value !== f.p2.value) { $('#pmsg').textContent = 'The two passwords don’t match.'; return; }
+    $('#pmsg').textContent = 'Saving…';
+    const r = await api({ action: 'admin', a, view: 'setpw', password: f.p1.value }).catch(() => ({}));
+    if (r.ok) { a = r.a; store(a, true); f.reset(); $('#pmsg').textContent = ''; $('#pwbox').hidden = true; $('#who').textContent = 'Password saved. Next time, sign in with your email and password.'; }
+    else $('#pmsg').textContent = r.error || 'Could not save. Try again.';
+  });
+  api({ action: 'admin', a, view: 'me' }).then((r) => { if (r.status === 200) { $('#who').textContent = 'Signed in as ' + r.email + '.'; if (!r.hasPw) { $('#pwbox').hidden = false; $('#pwnote').innerHTML = '<b>Set your password now</b> so you can sign in without an email link next time (at least 10 characters).'; } } }).catch(() => {});
   let view = 'signers';
   async function load() {
     $('#ordopts').hidden = view !== 'orders';
     $('#out1').innerHTML = '<p class="fine">Loading…</p>';
     const r = await api({ action: 'admin', a, view, days: $('#days').value, source: $('#src').value }).catch(() => ({ status: 0 }));
-    if (r.status === 401) { sessionStorage.removeItem('adm'); return login(); }
+    if (r.status === 401) { forget(); return login(); }
     if (r.error || r.status !== 200) return ($('#out1').innerHTML = '<p class="err">' + esc(r.error || 'Could not load. Square may be down.') + '</p>');
     if (view === 'signers') {
       const s = r.signers || [];
@@ -76,7 +105,7 @@ tr.row{cursor:pointer}tr.row:hover{background:#FFF7F9}pre{white-space:pre-wrap;f
   }
   document.querySelectorAll('.tabs [data-v]').forEach((b) => b.addEventListener('click', () => { view = b.dataset.v; document.querySelectorAll('.tabs [data-v]').forEach((x) => x.classList.toggle('on', x === b)); load(); }));
   $('#days').addEventListener('change', load); $('#src').addEventListener('change', load);
-  $('#app').hidden = false; $('#who').textContent = 'Signed in with your emailed link.';
+  $('#app').hidden = false;
   load();
 })();
 </script>
