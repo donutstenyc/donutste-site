@@ -2,7 +2,7 @@
 // Needs Vercel env SUPABASE_URL + SUPABASE_SERVICE_KEY. Table: supabase/orders_backup.sql. Does nothing if not set.
 const on = () => process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_KEY;
 const base = () => process.env.SUPABASE_URL.replace(/\/$/, '');
-const hdr = () => ({ apikey: process.env.SUPABASE_SERVICE_KEY, Authorization: 'Bearer ' + process.env.SUPABASE_SERVICE_KEY, 'Content-Type': 'application/json' });
+const hdr = () => require('./supa').hdr();
 async function saveOrder(row) {
   if (!on()) return;
   try {
