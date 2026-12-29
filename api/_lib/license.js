@@ -362,6 +362,8 @@ async function selftest() {
   // Spot lock: first claim wins, a second claimer is refused, release works.
   const w = 'selftest-' + Date.now();
   out.spotLock = await (async () => { const a = await S.rpc('try_lock', { lk: w, lwho: 'a', lsecs: 30 }), b = await S.rpc('try_lock', { lk: w, lwho: 'b', lsecs: 30 }); await S.unlock(w, 'a'); return a === true && b === false; })().catch((e) => (console.error('selftest lock', e.message), false));
+  out.outreach = await S.rpc('outreach_click', { lc: 'selftest00' }).then((r) => Array.isArray(r)).catch((e) => (console.error('selftest outreach', e.message), false));
+  out.traffic = await S.rpc('portal_hit', { lk: 'selftest' }).then(() => S.rest('portal_hits?kind=eq.selftest', { method: 'DELETE' })).then(() => true).catch((e) => (console.error('selftest traffic', e.message), false));
   return out;
 }
 
