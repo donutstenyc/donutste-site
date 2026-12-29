@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Artisan Recipe Licensing · Private Portal</title>
-<meta name="description" content="Private artisan recipe licensing portal for shop owners.">
+<title>Private Label Our Viral Dough Recipe · Private Portal</title>
+<meta name="description" content="Private Label Our Viral Dough Recipe portal for shop owners.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,7 @@ a{color:inherit}img{display:block;max-width:100%}
 @media (max-width:600px){.wrap{padding-left:16px;padding-right:16px}}
 header{position:fixed;top:0;left:0;right:0;z-index:20;background:rgba(251,243,234,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(34,19,11,.06)}
 header .bar{display:flex;align-items:center;gap:36px;height:72px}
-header .bar>a>img{height:48px;width:auto}.brandt{display:flex;flex-direction:column;line-height:1.15}.brandt b{font-size:18px;letter-spacing:.01em}.brandt span{font-size:12px;opacity:.7}
+header .bar>a>img{height:48px;width:auto}.brandt{display:flex;flex-direction:column;line-height:1.15}.brandt b{font-size:clamp(17px,2.4vw,26px);letter-spacing:.06em;text-transform:uppercase;font-weight:800}.brandt span{font-size:13px;opacity:.75}
 header nav{display:flex;gap:28px;font-size:13px;opacity:.75}header nav a{text-decoration:none}
 .pill{margin-left:auto;display:inline-flex;align-items:center;gap:10px;background:var(--pink);color:#fff;font-size:13px;font-weight:500;padding:9px 18px;border-radius:999px;border:0;cursor:pointer;font-family:var(--body);white-space:nowrap;text-decoration:none}
 @media (max-width:900px){header nav{display:none}}
@@ -42,7 +42,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--pink);outline-of
 .full{grid-column:1/-1}
 .nda{max-height:440px;overflow:auto;border:1px solid var(--hair);border-radius:14px;padding:22px 26px;background:#FFFCF8;margin-top:18px;font-size:14.5px;line-height:1.6}
 .nda h1{font-size:30px;margin-bottom:12px}.nda h2{font-size:24px;margin:22px 0 6px}.nda hr{border:0;border-top:1px solid var(--hair);margin:20px 0}
-.nda .blank{background:#FFF1C9;border-radius:4px;padding:0 4px;font-weight:600}
+.doc .blank,.nda .blank{background:#FFF1C9;border-radius:4px;padding:0 4px;font-weight:600}
 .check{display:flex;gap:12px;align-items:flex-start;margin-top:18px;font-size:15px}.check input{width:20px;height:20px;margin:3px 0 0;flex:none;accent-color:var(--pink)}
 .sig{font-family:var(--display);font-size:28px;font-style:italic}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 30px;border-radius:999px;background:var(--pink);color:#fff;border:0;font:inherit;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none}
@@ -75,6 +75,7 @@ footer{padding:28px 0 40px;font-size:13px;color:var(--soft);display:flex;justify
 .slide .ph{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}@media (max-width:700px){.slide .ph{grid-template-columns:1fr}}
 .slide .ph img{border-radius:14px;aspect-ratio:4/3;object-fit:cover;width:100%;pointer-events:none}
 .slide .ph h4{font-family:var(--display);font-weight:400;font-size:24px;margin:12px 0 0}.slide .ph small{color:var(--soft)}
+.slide .flv{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:24px}.slide .flv img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;pointer-events:none}@media (max-width:700px){.slide .flv{grid-template-columns:1fr 1fr}}
 .cover{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}@media (max-width:760px){.cover{grid-template-columns:1fr}}
 .cover img{border-radius:18px;width:100%;aspect-ratio:4/3;object-fit:cover;pointer-events:none}
 .doc{background:#fff;border:1px solid var(--hair);border-radius:18px;padding:clamp(22px,4vw,50px);font-family:Georgia,serif;font-size:15.5px;line-height:1.65}
@@ -87,18 +88,18 @@ footer{padding:28px 0 40px;font-size:13px;color:var(--soft);display:flex;justify
 .wm{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:.05;font-size:22px;font-weight:700;color:var(--ink);overflow:hidden;line-height:4;transform:rotate(-24deg) scale(1.4);white-space:pre-wrap;word-spacing:40px}
 @media print{header,.tabs,.bar2 .btn,.wm,footer,.phead{display:none!important}.pane{display:none!important}.pane.print{display:block!important;padding:0}.doc{border:0;padding:0}body{background:#fff}}
 .press{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}.press .pr{display:block;text-decoration:none;color:inherit;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:14px 16px;min-width:0}.press .pr:hover{border-color:var(--pink)}.press b{display:block;font-size:17px;line-height:1.2;overflow-wrap:anywhere}.press span{display:block;font-size:13px;opacity:.7;margin-top:4px}
-@media (max-width:520px){.press{grid-template-columns:1fr 1fr;gap:8px}.press .pr{padding:10px 12px}.press b{font-size:15px}.brandt b{font-size:15px}.brandt span{font-size:11px}}
+@media (max-width:520px){.press{grid-template-columns:1fr 1fr;gap:8px}.press .pr{padding:10px 12px}.press b{font-size:15px}.brandt b{font-size:15px}.brandt span{font-size:11.5px}}
 </style>
 </head>
 <body>
-<header class="wrap"><div class="bar"><div class="brandt"><b>Artisan Recipe Licensing</b><span>from the founders and chefs of Donutste</span></div>
+<header class="wrap"><div class="bar"><div class="brandt"><b>Private Label Our Viral Dough Recipe</b><span>from the founders and chefs of Donutste</span></div>
 <a class="pill" id="hpill" href="#sign">Sign the NDA</a></div></header>
 
 <!-- GATE -->
 <main id="gate">
 <section class="hero wrap"><div class="in">
  <div class="kicker">For shop owners</div>
- <h1>Artisan recipe <em>licensing.</em></h1>
+ <h1>Private Label <em>Our Viral Dough Recipe</em></h1>
  <p class="lede" style="margin-top:-6px;font-style:italic">From the founders and chefs of Donutste.</p>
  <p class="lede">This is our private licensing portal. To see the details, sign in with your full legal name and email and sign our nondisclosure agreement. We’ll email you a private link to enter.</p>
  <div class="lock">Private · NDA required</div>
@@ -164,23 +165,22 @@ footer{padding:28px 0 40px;font-size:13px;color:var(--soft);display:flex;justify
 <section class="pane on" id="p-deck">
  <div class="deck">
   <div class="slide blush"><div class="cover"><div>
-   <div class="eb">Private-Label Artisan Dough Recipe</div><h3>Get Your Chance to Bring the Secret Recipe to Your Location Today</h3>
-   <p class="lead" style="font-size:clamp(22px,2.6vw,32px);line-height:1.3;opacity:1;font-weight:600">The secret recipe from the founders and chefs of Donutste.</p><p class="lead" style="font-weight:700;opacity:1">Bake it. Brand it. Sell it under your name.</p><p class="lead">Any product you want from one dough. Only 2 shops per city.</p></div>
-   <img src="/talea/tiramisu.jpg" alt="Filled cinnamon rolls"></div></div>
+   <div class="eb" style="font-size:clamp(22px,3.4vw,40px);letter-spacing:.06em;line-height:1.1;margin-bottom:10px">Private Label Our Viral Dough Recipe</div><h3>Get Your Chance to Bring the Secret Recipe to Your Location Today</h3>
+   <p class="lead" style="font-size:clamp(22px,2.6vw,32px);line-height:1.3;opacity:1;font-weight:600">The secret recipe from the founders and chefs of Donutste.</p><p class="lead" style="font-weight:700;opacity:1">Bake it. Brand it. Sell it under your name.</p><p class="lead">Access to our viral dough. Only 2 shops per city.</p></div>
+   <img src="/talea/tiramisu.jpg" alt="Tiramisu rolls"></div></div>
   <div class="slide dark"><div class="eb">As seen on</div><h3>The recipes behind TV features, press reviews and viral food videos</h3>
    <div class="press"><a class="pr" href="https://www.fox35orlando.com/video/1739769" target="_blank" rel="noopener"><b>FOX 35 Good Day Xtra</b><span>2 segments</span></a><a class="pr" href="https://mynews13.com/fl/orlando/news/2026/03/19/from-homeless-to-donuts--local-couple-finds-success-after-challenges" target="_blank" rel="noopener"><b>Spectrum News 13</b><span>Florida Inspires</span></a><a class="pr" href="https://www.telemundo31.com/noticias/local/posible-prohibicion-de-tiktok-podria-afectar-negocios-locales-y-creadores-de-contenido/2321669/" target="_blank" rel="noopener"><b>Telemundo 31</b><span>TV feature</span></a><a class="pr" href="https://www.orlandosentinel.com/2024/04/18/donutste-doughnuts-vegan-amy-drew-thompson/" target="_blank" rel="noopener"><b>Orlando Sentinel</b><span>Review</span></a><a class="pr" href="https://www.visitorlando.com/blog/post/black-owned-restaurants-orlando/" target="_blank" rel="noopener"><b>Visit Orlando</b><span>Featured</span></a><a class="pr" href="https://vegoutmag.com/food-and-drink/black-owned-vegan-restaurants-orlando/" target="_blank" rel="noopener"><b>VegOut Magazine</b><span>Featured</span></a><a class="pr" href="https://www.instagram.com/reel/CopvAF3JLu-/" target="_blank" rel="noopener"><b>VegNews</b><span>Video feature</span></a><a class="pr" href="https://www.mysanfordherald.com/article/donutste-doughnuts-chef-shalom%E2%80%99s-fight-flavor" target="_blank" rel="noopener"><b>Sanford Herald</b><span>Print feature</span></a><a class="pr" href="https://www.tiktok.com/@felixxeats/video/7464695918248381742" target="_blank" rel="noopener"><b>TikTok</b><span>Viral food reviews</span></a><a class="pr" href="https://www.instagram.com/reel/C18KjppxOeA/" target="_blank" rel="noopener"><b>Instagram</b><span>Viral food review</span></a></div>
    <p class="lead">From farmers markets and a pink cottage bakery to a commercial bakery in Florida, built on the same recipes.</p></div>
-  <div class="slide pinkbg"><div class="eb">Premium price, real demand</div><div class="big" style="color:#2B0A14;font-size:clamp(70px,13vw,160px)">$10–$12</div><h3 style="margin-top:6px">per roll or donut, and customers pay it</h3>
-   <p class="lead" style="opacity:1;color:#3D0C1C">A pastry your customers can’t get anywhere else in town, at a price that lifts every ticket.</p></div>
+  <div class="slide pinkbg"><div class="eb">Premium price, real demand</div><div class="big" style="color:#2B0A14;font-size:clamp(70px,13vw,160px)">$10–$12</div><h3 style="margin-top:6px">per roll, and customers pay it</h3>
+   <p class="lead" style="opacity:1;color:#3D0C1C">A pastry your customers can’t get anywhere else in town. No royalties. One upfront license fee.</p></div>
   <div class="slide"><div class="eb">What you get</div><h3>Everything to make it like we do</h3>
-   <div class="row"><div class="bx"><b>The dough</b><span>Our secret dough recipe and method, sized for a small kitchen.</span></div><div class="bx"><b>Training</b><span>Virtual training included. In-person or hybrid available, plus travel and trainer fees.</span></div><div class="bx"><b>City exclusivity</b><span>Only 2 shops in your city can license this dough for 2 years.</span></div><div class="bx"><b>100% of sales</b><span>No royalties. Every dollar you sell is yours.</span></div></div>
-   <p class="lead">Make as many products as you want with it, under your shop’s name. The recipe stays a secret between us.</p></div>
-  <div class="slide blush"><div class="eb">One dough, endless products</div><h3>Make whatever fits your menu</h3>
-   <div class="ph"><div><img src="/talea/caviar.jpg" alt="Everything-seasoned buns with cream cheese, carrot lox, caviar and dill"><h4>Caviar everything bagel</h4><small>Ventless oven · cafes, wine bars, brunch</small></div><div><img src="/talea/tiramisu.jpg" alt="Tiramisu cinnamon rolls"><h4>Filled cinnamon rolls</h4><small>Ventless oven · coffee shops, cafes</small></div><div><img src="/talea/mimosa.jpg" alt="Blood orange glazed yeast donut"><h4>Signature donuts</h4><small>Small fryer with hood · coffee, juice bars</small></div></div></div>
+   <div class="row"><div class="bx"><b>The dough</b><span>Our secret dough recipe and method, sized for a small kitchen.</span></div><div class="bx"><b>Training</b><span>Virtual training included, or in-person training available*</span><span style="display:block;margin-top:6px;font-size:12px">*In-person or hybrid training has added fees, plus travel.</span></div><div class="bx"><b>City exclusivity</b><span>Only 2 shops in your city can license this dough for 2 years.</span></div><div class="bx"><b>No royalties</b><span>One upfront license fee.</span></div></div>
+   <p class="lead">Access to our viral dough, under your shop’s name. The recipe stays a secret between us.</p></div>
+  <div class="slide blush"><div class="eb">Endless flavors</div><h3>Access to our viral dough</h3><div class="flv"><img src="/licensing/p/bagel.webp" alt=""><img src="/licensing/p/rolls_box.webp" alt=""><img src="/licensing/p/donuts.webp" alt=""><img src="/licensing/p/rolls.webp" alt=""></div></div>
   <div class="slide"><div class="eb">What you need</div><h3>No big kitchen, no build-out</h3>
-   <div class="row"><div class="bx"><b>1 · A little prep space</b><span>A counter to mix, shape and finish.</span></div><div class="bx"><b>2 · A ventless oven</b><span>No hood needed, for bagels and rolls.</span></div><div class="bx"><b>or · A small fryer with hood</b><span>For donuts.</span></div></div></div>
+   <div class="row"><div class="bx"><b>1 · A little prep space</b><span>A counter to mix, shape and finish.</span></div><div class="bx"><b>2 · A ventless oven</b><span>No hood needed.</span></div><div class="bx"><b>or · A small fryer with hood</b></div></div></div>
   <div class="slide blush"><div class="eb">The investment</div>
-   <div class="row" style="grid-template-columns:1.4fr 1fr"><div class="bx"><span style="margin:0">One-time license fee, set by your territory</span><div class="big" style="margin-top:10px">$20K–$25K</div><span>2-year license to our dough at one location. Make as many products as you want.</span></div>
+   <div class="row" style="grid-template-columns:1.4fr 1fr"><div class="bx"><span style="margin:0">One-time license fee, set by your territory</span><div class="big" style="margin-top:10px">$20K–$25K</div><span>2-year license to our viral dough at one location.</span></div>
    <div style="display:grid;gap:16px"><div class="bx"><b>Renew at 50% off</b><span>Keep the dough and your city spot for another 2 years.</span></div><div class="bx"><b>Only 2 per city</b><span>When your city’s two spots are taken, they’re gone.</span></div></div></div></div>
   <div class="slide"><div class="eb">How to start</div><h3>Claim your city’s spot</h3>
    <div class="row"><div class="bx"><b>1 · Apply</b><span>Tell us about your shop.</span></div><div class="bx"><b>2 · Meet</b><span>A call about your shop and menu.</span></div><div class="bx"><b>3 · Sign</b><span>License agreement and fee.</span></div><div class="bx"><b>4 · Train and launch</b><span>Recipe, training, first bake.</span></div></div>
@@ -235,7 +235,7 @@ footer{padding:28px 0 40px;font-size:13px;color:var(--soft);display:flex;justify
 </div></div>
 </main>
 
-<footer class="wrap"><span>Artisan Recipe Licensing · Lake Mary, Florida</span><span>Questions: orders@donutste.com · <a href="/terms/">Terms</a></span></footer>
+<footer class="wrap"><span>Private Label Our Viral Dough Recipe · from the founders and chefs of Donutste · Lake Mary, Florida</span><span>Questions: orders@donutste.com · <a href="/terms/">Terms</a></span></footer>
 
 <script>
 (() => {
@@ -331,7 +331,7 @@ footer{padding:28px 0 40px;font-size:13px;color:var(--soft);display:flex;justify
       $('#agChips').innerHTML = ags.length > 1 ? ags.map((x) => '<button type="button" data-st="' + x.code + '" class="' + (x.code === (a && a.code) ? 'on' : '') + '">' + esc(x.name) + '</button>').join('') : '';
       $('#agAdd').innerHTML = '<option value="">Add another state…</option>' + (r.states || []).filter((s) => !ags.some((x) => x.code === s.code)).map((s) => '<option value="' + s.code + '">' + esc(s.name) + '</option>').join('');
       if (!a) { $('#agTitle').textContent = 'Your state'; $('#agBody').innerHTML = ''; $('#agPrint').hidden = true; return; }
-      if (a.html) { $('#agTitle').textContent = String(a.title || '').replace(/^Donutste\s+/, ''); $('#agBody').innerHTML = '<div class="doc">' + a.html + '</div>'; $('#agPrint').hidden = false; }
+      if (a.html) { $('#agTitle').textContent = String(a.title || '').replace(/^Donutste\s+/, ''); $('#agBody').innerHTML = '<div class="doc">' + a.html + '</div>'; $('#agBody').querySelectorAll('.blank').forEach((b) => { b.textContent = ({ LICENSEE_ENTITY: '[your business legal name]', LOCATION_ADDRESS: '[your location address]', TERRITORY_ZIPS: '[territory ZIP codes]', TERRITORY_NAME: '[territory name]', LICENSE_FEE: '[set by territory]', TRAINER_DAY_FEE: '[set in your deal]', HOLDOVER_DAY_FEE: '[set in your deal]', EFFECTIVE_DATE: '[date]', LA_PARISHES: '[parishes]', LICENSEE_EMAIL: '[your email]' })[b.dataset.f] || '__________'; }); $('#agPrint').hidden = false; }
       else { $('#agTitle').textContent = a.name; $('#agPrint').hidden = true;
         $('#agBody').innerHTML = '<div class="note">' + esc(a.note || 'This agreement is coming soon.') + ' <a href="#" data-goto="call" style="color:var(--deep);font-weight:700">Book a call</a></div>'; }
     };
