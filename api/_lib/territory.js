@@ -68,7 +68,11 @@ async function goneCities(state) {
   const cities = {};
   for (const [z, v] of Object.entries(Z())) if (v[3] === state) (cities[v[0]] = cities[v[0]] || []).push({ zip: z, lat: v[1], lon: v[2] });
   const out = [];
-  for (const [city, zs] of Object.entries(cities)) {
+  for (const [city, all] of Object.entries(cities)) {
+    // Ignore stray ZIPs filed under a city but far from it (e.g. Kennedy Space Center ZIPs listed as Orlando).
+    const med = (k) => all.map((z) => z[k]).sort((x, y) => x - y)[Math.floor(all.length / 2)];
+    const mid = { lat: med('lat'), lon: med('lon') };
+    const zs = all.filter((z) => miles(z, mid) <= 30);
     const count = locs.filter((l) => l.state === state && String(l.city).toLowerCase() === city.toLowerCase()).length;
     const covered = zs.every((z) => locs.some((l) => miles(l, z) < MIN_MILES));
     if (count >= per || covered) out.push({ city, lat: zs.reduce((a, z) => a + z.lat, 0) / zs.length, lon: zs.reduce((a, z) => a + z.lon, 0) / zs.length });

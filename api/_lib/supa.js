@@ -29,4 +29,11 @@ async function fileUrl(path, secs) {
 async function delFile(path) {
   await fetch(base() + '/storage/v1/object/' + BUCKET, { method: 'DELETE', headers: hdr(), body: JSON.stringify({ prefixes: [path] }) });
 }
-module.exports = { on, base, hdr, rest, putFile, fileUrl, delFile };
+// Short lock (Supabase function try_lock / unlock, table license_locks) so two shops can't claim the last spot at the same moment.
+async function rpc(fn, args) { return rest('rpc/' + fn, { method: 'POST', body: args }); }
+async function lock(key, who) {
+  for (let i = 0; i < 16; i++) { if (await rpc('try_lock', { lk: key, lwho: who, lsecs: 30 })) return true; await new Promise((r) => setTimeout(r, 500)); }
+  return false;
+}
+const unlock = (key, who) => rpc('unlock', { lk: key, lwho: who });
+module.exports = { rpc, lock, unlock, on, base, hdr, rest, putFile, fileUrl, delFile };

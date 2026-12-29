@@ -15,7 +15,10 @@ const money = (c) => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDi
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n || 200);
 const sigNorm = (x) => String(x || '').normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
 const initialsOf = (n) => String(n || '').trim().split(/\s+/).map((w) => w[0] || '').join('').toUpperCase();
-const TRAINING = { virtual: 'Virtual (included)', inperson: 'In-person (extra fees, Section 3.5)', hybrid: 'Hybrid (extra fees for the in-person part)' };
+const TRAINING = { virtual: 'Virtual (included)', inperson: 'In-person (quoted and charged separately, Section 3.5)', hybrid: 'Hybrid (virtual included; in-person part quoted and charged separately, Section 3.5)' };
+const TRAIN_BOLD = 'In-person training is not included in the license fee. It is quoted and charged separately based on your location, travel and lodging. Virtual training is included.';
+const TRAIN_P = '<p><b>' + TRAIN_BOLD + '</b></p>';
+const MAX_OWNERS = 8;
 const TRAIN_RAW = '&#91;Virtual (included) / In-person (extra fees, Section 3.5) / Hybrid (extra fees for the in-person part)&#93;';
 const MAX_ID = 3.2 * 1024 * 1024;
 const ID_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif', 'application/pdf': 'pdf' };
@@ -24,22 +27,33 @@ function fill(lic, extra) {
   const st = DOCS.states[lic.state];
   const f = lic.fields || {}, sg = lic.signed || {}, cs = lic.countersigned || {};
   const signedDate = lic.signed_at ? nyDate(lic.signed_at) : '';
-  const own = sg.owners || [], o1 = own[0] || {}, o2 = own[1] || {};
+  const own = sg.owners || [];
+  const ow = {};
+  for (let i = 0; i < Math.max(2, own.length); i++) {
+    const o = own[i] || {}, n = i + 1, na = lic.signed && !o.name ? 'N/A' : '';
+    Object.assign(ow, { ['INIT_OWNER' + n]: o.name ? o.initials : na, ['OWNER' + n + '_SIGNATURE']: o.signature ? '/s/ ' + o.signature : na, ['OWNER' + n + '_NAME']: o.name || na, ['OWNER' + n + '_SIGNED_DATE']: o.signedAt ? nyDate(o.signedAt) : na });
+  }
   const v = {
     EFFECTIVE_DATE: f.effectiveDate, LICENSEE_ENTITY: f.entity, LOCATION_ADDRESS: f.address, TRAINER_DAY_FEE: f.trainerDayFee, HOLDOVER_DAY_FEE: f.holdoverDayFee,
     TERRITORY_ZIPS: f.zips, TERRITORY_NAME: f.territoryName, LICENSE_FEE: (lic.fee_cents / 100).toLocaleString('en-US', { minimumFractionDigits: lic.fee_cents % 100 ? 2 : 0 }), LICENSEE_EMAIL: lic.email,
-    INIT_LICENSEE: sg.signerInitials, INIT_OWNER1: o1.initials, INIT_OWNER2: o2.name ? o2.initials : (lic.signed ? 'N/A' : ''),
+    INIT_LICENSEE: sg.signerInitials, TRAINING_CHOICE: TRAINING[f.training] || (lic.signed ? TRAINING.virtual : ''), ...ow,
     LICENSEE_SIGNATURE: sg.signerSignature && '/s/ ' + sg.signerSignature, LICENSEE_SIGNER_NAME: sg.signerName, LICENSEE_SIGNER_TITLE: sg.signerTitle, LICENSEE_SIGNED_DATE: signedDate,
-    OWNER1_SIGNATURE: o1.signature && '/s/ ' + o1.signature, OWNER1_NAME: o1.name, OWNER1_SIGNED_DATE: o1.signedAt ? nyDate(o1.signedAt) : '',
-    OWNER2_SIGNATURE: o2.signature ? '/s/ ' + o2.signature : (lic.signed && !o2.name ? 'N/A' : ''), OWNER2_NAME: o2.name || (lic.signed ? 'N/A' : ''), OWNER2_SIGNED_DATE: o2.signedAt ? nyDate(o2.signedAt) : (lic.signed && !o2.name ? 'N/A' : ''),
     LICENSOR_SIGNATURE: cs.signature && '/s/ ' + cs.signature, LICENSOR_SIGNER_NAME: cs.name, LICENSOR_SIGNER_TITLE: cs.title, LICENSOR_SIGNED_DATE: cs.at ? nyDate(cs.at) : '',
     ...(extra || {}),
   };
-  return ((DOCS.agreementBase || '') + st.html)
+  let html = (DOCS.agreementBase || '') + st.html;
+  // More than 2 owners: repeat the owner signature line and add initials for each extra owner.
+  if (own.length > 2) {
+    const tok = (k) => '<span class="blank" data-f="' + k + '">{{' + k + '}}</span>';
+    const extraIni = own.slice(2).map((o, i) => ' Owner ' + tok('INIT_OWNER' + (i + 3))).join('');
+    html = html.split(tok('INIT_OWNER2')).join(tok('INIT_OWNER2') + extraIni);
+    html = html.replace(/<p>(?:(?!<\/p>)[\s\S])*data-f="OWNER2_SIGNATURE"[\s\S]*?<\/p>/, (m) => m + own.slice(2).map((o, i) => m.replace(/OWNER2_/g, 'OWNER' + (i + 3) + '_')).join(''));
+  }
+  return html
     .replace(TRAIN_RAW, esc(TRAINING[f.training] || TRAINING.virtual))
     .replace(/<span class="blank" data-f="([A-Z0-9_]+)">\{\{[A-Z0-9_]+\}\}<\/span>/g, (m, k) => v[k]
       ? '<b class="filled" style="background:#FFF1C9">' + esc(v[k]) + '</b>'
-      : '<span class="blank" style="background:#FDE3EC;padding:0 6px;border-radius:4px">' + (/SIGNATURE|INIT_|SIGNER_NAME|SIGNER_TITLE|OWNER\d_NAME|SIGNED_DATE/.test(k) ? 'to be signed' : '&nbsp;') + '</span>');
+      : '<span class="blank" style="background:#FDE3EC;padding:0 6px;border-radius:4px">' + (/SIGNATURE|INIT_|SIGNER_NAME|SIGNER_TITLE|OWNER\d+_NAME|SIGNED_DATE/.test(k) ? 'to be signed' : '&nbsp;') + '</span>');
 }
 
 function signBlock(lic) {
@@ -70,7 +84,7 @@ function forShop(lic) {
   if (!lic) return null;
   return { id: lic.id, status: lic.status, state: lic.state, stateName: DOCS.states[lic.state].name, fee: money(lic.fee_cents), entity: lic.fields.entity,
     html: fill(lic) + (lic.signed ? signBlock(lic) : ''), payUrl: lic.status === 'signed' ? lic.pay_url : '', paidAt: lic.paid_at ? nyTime(lic.paid_at) : '', receiptUrl: lic.receipt_url || '',
-    ownersWaiting: ((lic.signed || {}).owners || []).filter((o) => !o.signedAt).map((o) => o.name) };
+    ownersWaiting: ((lic.signed || {}).owners || []).filter((o) => !o.signedAt).map((o) => o.name), training: (lic.fields || {}).training || '' };
 }
 
 // ---- Admin
@@ -114,7 +128,7 @@ async function list() {
   const rows = await S.rest('licenses?status=neq.void&order=created_at.desc&limit=300');
   for (const r of rows) { if (r.status === 'signed') { const p = await checkPaid(r).catch(() => null); if (p) Object.assign(r, p); } if ((r.fields || {}).trainingQuote) await trainingPaid(r).catch(() => null); }
   return rows.map((r) => ({ id: r.id, customer: r.customer_id, email: r.email, status: r.status, state: DOCS.states[r.state] ? DOCS.states[r.state].name : r.state, fee: money(r.fee_cents), entity: r.fields.entity,
-    zips: r.fields.zips, geo: r.fields.geoHow || '', selfServe: !!r.fields.selfServe, training: r.fields.trainingQuote ? { amount: money(r.fields.trainingQuote.amount), what: r.fields.trainingQuote.what, paid: !!r.fields.trainingQuote.paidAt, url: r.fields.trainingQuote.url } : null, ownersWaiting: ((r.signed || {}).owners || []).filter((o) => !o.signedAt).map((o) => o.name), created: r.created_at, signedAt: r.signed_at, paidAt: r.paid_at, receiptUrl: r.receipt_url, hasId: !!r.id_path, countersigned: !!r.countersigned, payUrl: r.status === 'signed' ? r.pay_url : '' }));
+    zips: r.fields.zips, geo: r.fields.geoHow || '', selfServe: !!r.fields.selfServe, trainingChoice: TRAINING[r.fields.training] || '', needsQuote: r.status !== 'prepared' && /inperson|hybrid/.test(r.fields.training || '') && !r.fields.trainingQuote, training: r.fields.trainingQuote ? { amount: money(r.fields.trainingQuote.amount), what: r.fields.trainingQuote.what, paid: !!r.fields.trainingQuote.paidAt, url: r.fields.trainingQuote.url } : null, ownersWaiting: ((r.signed || {}).owners || []).filter((o) => !o.signedAt).map((o) => o.name), created: r.created_at, signedAt: r.signed_at, paidAt: r.paid_at, receiptUrl: r.receipt_url, hasId: !!r.id_path, countersigned: !!r.countersigned, payUrl: r.status === 'signed' ? r.pay_url : '' }));
 }
 async function adminView(b) {
   const lic = await getLic(b.lid);
@@ -171,22 +185,25 @@ async function shopSign(b, ctx) {
   if (!s.signerTitle) return { error: 'Please enter your title (for example Owner).' };
   if (sigNorm(s.signerSignature) !== sigNorm(s.signerName)) return { error: 'Your signature must match your full legal name: ' + s.signerName };
   if (s.signerInitials !== initialsOf(s.signerName)) return { error: 'Please type your initials (' + initialsOf(s.signerName) + ').' };
-  // Owners (1 or 2). The signer can be an owner; other owners get their own link to sign and upload an ID.
+  // Owners (any number, up to MAX_OWNERS). The signer can be an owner; other owners get their own link to sign and upload an ID.
   const owners = [];
-  for (const k of [1, 2]) {
-    const name = clean(b['owner' + k + 'Name'], 100), email = clean(b['owner' + k + 'Email'], 160).toLowerCase();
+  const listed = Array.isArray(b.owners) ? b.owners : [1, 2].map((k) => ({ name: b['owner' + k + 'Name'], email: b['owner' + k + 'Email'] }));
+  if (listed.length > MAX_OWNERS) return { error: 'Please list up to ' + MAX_OWNERS + ' owners. Book a call if the business has more.' };
+  for (let i = 0; i < listed.length; i++) {
+    const k = i + 1, name = clean((listed[i] || {}).name, 100), email = clean((listed[i] || {}).email, 160).toLowerCase();
     if (!name && !email) continue;
     if (name.split(' ').length < 2) return { error: 'Please enter owner ' + k + '’s full legal name.' };
     const me = sigNorm(name) === sigNorm(s.signerName);
     if (!me && !/^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(email)) return { error: 'Please enter an email for ' + name + ' so they can sign.' };
+    if (owners.some((o) => sigNorm(o.name) === sigNorm(name))) return { error: name + ' is listed twice.' };
     owners.push({ name, email: me ? lic.email : email, isSigner: me });
   }
   if (!owners.length) return { error: 'Please list at least one owner of the business.' };
   if (b.agree !== true) return { error: 'Please check the box to agree to the license agreement.' };
   if (b.authorized !== true) return { error: 'Please confirm you are authorized to sign for the business.' };
   const f = lic.fields || {};
-  const why = await T.check(lic.state, { city: f.city, lat: f.lat, lon: f.lon }, String(f.zips || '').split(/\s*,\s*/).filter(Boolean), lic.id);
-  if (why && f.zip) return { error: why + ' Please book a call and we’ll help you find an open area.' };
+  const why0 = await T.check(lic.state, { city: f.city, lat: f.lat, lon: f.lon }, String(f.zips || '').split(/\s*,\s*/).filter(Boolean), lic.id);
+  if (why0 && f.zip) return { error: why0 + ' Please book a call and we’ll help you find an open area.' };
   const id = await saveId(b.idFile, lic.id + '/signer');
   if (id.error) return id;
   const now = new Date().toISOString();
@@ -195,6 +212,16 @@ async function shopSign(b, ctx) {
   const fields = { ...f, effectiveDate: f.effectiveDate || nyDate(now) };
   const draft = { ...lic, fields, signed: s, signed_at: now, id_path: id.path };
   const docSha = sha(fill(draft));
+  // Claim the spot atomically: one signer per state at a time re-checks availability and marks the license signed (the 5-day hold).
+  const lock = await S.lock('lic-' + lic.state, lic.id);
+  if (!lock) return { error: 'Someone else is signing for this area right now. Please try again in a minute.' };
+  let held;
+  try {
+    const why = await T.check(lic.state, { city: f.city, lat: f.lat, lon: f.lon }, String(f.zips || '').split(/\s*,\s*/).filter(Boolean), lic.id);
+    if (why && f.zip) return { error: why + ' Please book a call and we’ll help you find an open area.' };
+    held = await patch(lic.id, { status: 'signed', fields, signed: s, signed_at: now, id_path: id.path, doc_sha: docSha }, 'prepared');
+  } finally { await S.unlock('lic-' + lic.state, lic.id).catch(() => {}); }
+  if (!held || !held.length) return { error: 'This license was already signed. Please reload the page.' };
   const back = SITE + '/licensing/?t=' + ctx.token + '#license';
   let pl = null;
   try {
@@ -207,9 +234,8 @@ async function shopSign(b, ctx) {
       payment_note: 'License ' + lic.id + ' · ' + f.entity,
     } })).payment_link;
   } catch (e) { console.error('license pay link', e.message); }
-  const rows = await patch(lic.id, { status: 'signed', fields, signed: s, signed_at: now, id_path: id.path, doc_sha: docSha, pay_link_id: pl && pl.id, pay_url: pl && pl.url, order_id: pl && pl.order_id }, 'prepared');
-  if (!rows || !rows.length) return { error: 'This license was already signed. Please reload the page.' };
-  const done = rows[0];
+  const rows = pl ? await patch(lic.id, { pay_link_id: pl.id, pay_url: pl.url, order_id: pl.order_id }, 'signed') : held;
+  const done = (rows && rows[0]) || held[0];
   const copy = wrap(fill(done) + signBlock(done));
   await ctx.addLine(lic.customer_id, 'License signed ' + nyTime(now) + ' by ' + s.signerName + ' · IP ' + ctx.ip, (n) => n.replace(/^Status: .*$\n?/m, '').replace(/\n*$/, '') + '\nStatus: Signed (set ' + nyTime() + ')').catch((e) => console.error('lic note', e.message));
   for (let k = 0; k < owners.length; k++) if (!owners[k].isSigner) {
@@ -219,10 +245,13 @@ async function shopSign(b, ctx) {
   }
   const to = process.env.INQUIRY_TO || process.env.ORDER_BCC;
   if (to) await sendMail(to, 'License signed: ' + f.entity + ' (' + DOCS.states[done.state].name + ', ' + money(done.fee_cents) + ')', '<div style="font-family:Arial,sans-serif;line-height:1.5"><p>The shop signed and uploaded a photo ID. Open /admin to see the ID and countersign once every owner has signed. Payment link sent to the shop: ' + (pl ? 'yes' : 'NO, the Square link failed') + '.</p></div>' + copy);
+  if (to && /inperson|hybrid/.test(f.training || '')) await sendMail(to, 'Training quote needed: ' + f.entity + ', ' + (f.city || '') + ', ' + done.state,
+    '<div style="font-family:Arial,sans-serif;line-height:1.5"><p><b>' + esc(f.entity) + '</b> chose <b>' + esc(TRAINING[f.training]) + '</b> training.</p><p>Location: ' + esc(f.address || '') + '<br>Contact: ' + esc(s.signerName) + ' · ' + esc(done.email) + '</p><p>Open /admin and use “Send training quote” on this license. It shows a “Needs training quote” badge until you send it.</p></div>');
   await sendMail(done.email, 'Your signed license and how to pay: Private Label Our Viral Pastry Dough & Recipes',
     '<div style="font-family:Arial,sans-serif;color:#22130B;max-width:620px;margin:0 auto;line-height:1.55"><p>Thank you for signing. Your license fee of ' + esc(money(done.fee_cents)) + ' is due within 5 days of signing.</p>' +
     (pl ? '<p style="margin:26px 0"><a href="' + esc(pl.url) + '" style="background:#FB5588;color:#fff;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:bold">Pay your license fee</a></p>' : '<p>We’ll email you a secure payment link shortly.</p>') +
-    (owners.some((o) => !o.isSigner) ? '<p>We also emailed the other owner a link to sign the owner covenant.</p>' : '') +
+    '<p>Training you chose: ' + esc(TRAINING[f.training] || TRAINING.virtual) + '</p>' + TRAIN_P +
+    (owners.some((o) => !o.isSigner) ? '<p>We also emailed the other owner' + (owners.filter((o) => !o.isSigner).length > 1 ? 's' : '') + ' a link to sign the owner covenant.</p>' : '') +
     '<p style="font-size:13px;color:#7A665A">Your signed copy is below. You’ll get the fully signed copy after Donutste Doughnuts LLC countersigns.</p></div>' + copy);
   return { ok: true, payUrl: pl ? pl.url : '' };
 }
@@ -281,6 +310,7 @@ async function buy(b, ctx) {
   const entity = clean(b.entity, 160), address = clean(b.address, 200);
   if (!entity) return { error: 'Please enter the business legal name.' };
   if (address.length < 6) return { error: 'Please enter the street address of your location.' };
+  if (!TRAINING[b.training]) return { error: 'Please choose virtual, in-person or hybrid training.' };
   const full = address + ', ' + pl.city + ', ' + st + ' ' + pl.zip;
   const geo = await T.geocode(full, pl.zip);
   const why = await T.check(st, { city: pl.city, lat: geo.lat, lon: geo.lon }, pl.zips);
@@ -292,7 +322,7 @@ async function buy(b, ctx) {
   if (old && old.status === 'prepared') await patch(old.id, { status: 'void' });
   if (old && old.status === 'signed') return { error: 'You already signed a license. Please pay it, or book a call if something changed.' };
   const fields = { entity, address: full, zip: pl.zip, city: pl.city, zips: pl.zips.join(', '), territoryName: pl.city, lat: geo.lat, lon: geo.lon, geoHow: geo.how,
-    effectiveDate: '', training: 'virtual', selfServe: true, priceWhy: pr.why };
+    effectiveDate: '', training: b.training, selfServe: true, priceWhy: pr.why };
   const rows = await S.rest('licenses', { method: 'POST', body: { customer_id: ctx.p.c, email: String(c.email_address || ctx.p.e).toLowerCase(), state: st, fields, fee_cents: pr.fee }, prefer: 'return=representation' });
   await ctx.addLine(ctx.p.c, 'Started Buy now ' + nyTime() + ': ' + DOCS.states[st].name + ', ' + pl.city + ' ' + pl.zip + ', ' + money(pr.fee)).catch(() => {});
   return { ok: true, license: forShop(rows[0]) };
@@ -311,7 +341,7 @@ async function checkPaid(lic) {
   if (!rows || !rows.length) return { status: 'paid' };
   const done = rows[0];
   const body = '<div style="font-family:Arial,sans-serif;color:#22130B;max-width:620px;margin:0 auto;line-height:1.55"><p><b>License fee paid: ' + esc(money(done.fee_cents)) + '</b></p><p>Licensee: ' + esc(done.fields.entity) + '<br>State: ' + esc(DOCS.states[done.state].name) + '<br>Territory ZIPs: ' + esc(done.fields.zips) + '<br>Paid: ' + esc(nyTime(done.paid_at)) + ' (New York time)<br>Square order: ' + esc(done.order_id) + '</p>' + (receipt ? '<p><a href="' + esc(receipt) + '">View your Square receipt</a></p>' : '') + '</div>';
-  await sendMail(done.email, 'Payment received: your license fee', body + '<p style="font-family:Arial,sans-serif">Thank you! We’ll be in touch to schedule your training.</p>');
+  await sendMail(done.email, 'Payment received: your license fee', body + '<div style="font-family:Arial,sans-serif;max-width:620px;margin:0 auto"><p>Training you chose: ' + esc(TRAINING[done.fields.training] || TRAINING.virtual) + '</p>' + TRAIN_P + '<p>Thank you! We’ll be in touch to schedule your training.</p></div>');
   const to = process.env.INQUIRY_TO || process.env.ORDER_BCC;
   if (to) await sendMail(to, 'License fee PAID: ' + done.fields.entity + ' ' + money(done.fee_cents), body);
   return { status: 'paid', paid_at: done.paid_at, receipt_url: receipt };
