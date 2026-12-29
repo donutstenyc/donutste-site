@@ -11,6 +11,9 @@ const { sq, uid, send, readBody } = require('./_lib/square');
 const { sendMail, esc } = require('./_lib/mail');
 const DOCS = require('./_lib/licensing-docs');
 const { listOrders, orderOp } = require('./_lib/backup');
+const LIC = require('./_lib/license');
+const SUPA = require('./_lib/supa');
+const TERR = require('./_lib/territory');
 
 const REF = 'licensing-nda';
 const SITE = 'https://www.donutste.com';
@@ -164,6 +167,12 @@ function ndaFromNote(note) {
 async function open(t, req, res) {
   const p = readToken(t);
   if (!p) return send(res, 401, { error: 'This link has expired or isn’t valid. Enter your email below and we’ll send a new one.' });
+  if (p.o != null) {
+    const ov = SUPA.on() ? await LIC.ownerView(p).catch((e) => (console.error('owner view', e.message), null)) : null;
+    if (!ov) return send(res, 401, { error: 'This link isn’t valid anymore. Please contact orders@donutste.com.' });
+    await addLine(p.c, 'Owner opened license ' + nyTime() + ' (' + ov.name + ') · IP ' + ipOf(req)).catch(() => {});
+    return send(res, 200, { ownerOnly: ov });
+  }
   let cust;
   try {
     const when = nyTime();
@@ -172,6 +181,11 @@ async function open(t, req, res) {
     console.error('portal open', e.message);
     cust = await sq('/v2/customers/' + p.c).then((x) => x.customer).catch(() => null);
     if (!cust) return send(res, 401, { error: 'We couldn’t find your signed NDA. Please sign again or contact orders@donutste.com.' }); }
+  let license = null;
+  if (SUPA.on()) {
+    try { let l = await LIC.latestFor(p.c); if (l && l.status === 'signed') { const x = await LIC.checkPaid(l).catch((e) => (console.error('paid check', e.message), null)); if (x) l = { ...l, ...x }; } license = LIC.forShop(l); }
+    catch (e) { console.error('license load', e.message); }
+  }
   const mine = codesOf(p.s);
   const codes = mine.length ? mine : interestOf(cust.note);
   send(res, 200, {
@@ -182,6 +196,8 @@ async function open(t, req, res) {
     coffee: DOCS.coffee || null,
     states: Object.entries(DOCS.states).map(([k, v]) => ({ code: k, name: v.name, ready: !!v.html })),
     nda: ndaFromNote(cust.note) || DOCS.nda.html,
+    license,
+    buy: SUPA.on(),
   });
 }
 
@@ -325,6 +341,16 @@ async function admin(b, req, res) {
     const html = same ? signedCopy(f, when, ver) : '<div style="font-family:Arial,sans-serif;max-width:720px;margin:0 auto;line-height:1.55"><p><b>This person signed ' + esc(ver) + '.</b> The site now uses ' + esc(ndaVersion()) + ', so the exact signed text is the copy emailed to you at signing (subject “Licensing NDA signed: ' + esc(f.legalName) + '”). Signature record:</p><pre style="white-space:pre-wrap">' + esc(c.note || '') + '</pre></div>';
     return send(res, 200, { html, exact: same });
   }
+  const lctx = { addLine, makeToken, ip: ipOf(req) };
+  if (b.view === 'prepare') { const r = await LIC.prepare(b, lctx); return send(res, r.error ? 400 : 200, r); }
+  if (b.view === 'licenses') { if (!SUPA.on()) return send(res, 200, { licenses: [], states: [], off: true }); return send(res, 200, { licenses: await LIC.list(), states: Object.entries(DOCS.states).filter(([k, v]) => v.html).map(([k, v]) => ({ code: k, name: v.name })) }); }
+  if (b.view === 'license') { const r = await LIC.adminView(b); return send(res, r.error ? 404 : 200, r); }
+  if (b.view === 'countersign') { const r = await LIC.countersign(b, lctx); return send(res, r.error ? 400 : 200, r); }
+  if (b.view === 'settings') return send(res, 200, await LIC.getSettings());
+  if (b.view === 'savesettings') return send(res, 200, await LIC.setSettings(b));
+  if (b.view === 'zipprices') return send(res, 200, await LIC.zipPrices(b));
+  if (b.view === 'training') { const r = await LIC.trainingQuote(b); return send(res, r.error ? 400 : 200, r); }
+  if (b.view === 'void') { const r = await LIC.voidLic(b, lctx); return send(res, r.error ? 400 : 200, r); }
   if (b.view === 'orderop') {
     if (!['complete', 'reopen', 'delete'].includes(b.op) || !b.id) return send(res, 400, { error: 'Bad request' });
     await orderOp(clean(b.id, 80), b.op);
@@ -372,6 +398,23 @@ module.exports = async (req, res) => {
     if (b.action === 'call') return await call(b, req, res);
     if (b.action === 'view') return await view(b, req, res);
     if (b.action === 'addstate') return await addState(b, req, res);
+    if (b.action === 'licsign') {
+      const p = readToken(b.t);
+      if (!p) return send(res, 401, { error: 'Your link expired. Please request a new one.' });
+      const r = await LIC.shopSign(b, { p, token: b.t, ip: ipOf(req), ua: uaOf(req), addLine, makeToken });
+      return send(res, r.error ? 400 : 200, r);
+    }
+    if (['licquote', 'licbuy', 'licmap', 'ownersign'].includes(b.action)) {
+      const p = readToken(b.t);
+      if (!p) return send(res, 401, { error: 'Your link expired. Please request a new one.' });
+      if (!SUPA.on()) return send(res, 400, { error: 'Buying online opens soon. Please book a call.' });
+      const ctx = { p, token: b.t, ip: ipOf(req), ua: uaOf(req), addLine, makeToken };
+      if (b.action === 'licmap') { const st = codesOf(b.state)[0]; return send(res, 200, { map: st ? await TERR.mapFor(st) : null }); }
+      if (p.o != null && b.action !== 'ownersign') return send(res, 403, { error: 'Not allowed' });
+      const r = b.action === 'licquote' ? await LIC.quote(b, ctx) : b.action === 'licbuy' ? await LIC.buy(b, ctx) : await LIC.ownerSign(b, ctx);
+      return send(res, r.error && !r.fee ? 400 : 200, r);
+    }
+    if (b.action === 'selftest') return send(res, 200, await LIC.selftest());
     if (b.action === 'adminlink') return await adminLink(b, req, res);
     if (b.action === 'adminpw') return await adminPw(b, req, res);
     if (b.action === 'admin') return await admin(b, req, res);
