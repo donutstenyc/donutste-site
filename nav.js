@@ -17,6 +17,9 @@
   })();
   // Corporate tab in the menu bar (desktop + phone menu).
   if (!nav.querySelector('a[href="/corporate/"]')) { var ca = document.createElement('a'); ca.href = '/corporate/'; ca.textContent = 'Corporate'; if (location.pathname.indexOf('/corporate') === 0) ca.className = 'on'; var ga = nav.querySelector('a[href="/gift-cards/"]'); if (ga) ga.after(ca); else nav.appendChild(ca); }
+  // Private Label (licensing portal) tab after Corporate, plus a footer link next to Terms.
+  if (!nav.querySelector('a[href="/licensing/"]')) { var la = document.createElement('a'); la.href = '/licensing/'; la.textContent = 'Private Label'; var co = nav.querySelector('a[href="/corporate/"]'); if (co) co.after(la); else nav.appendChild(la); }
+  (function () { var f = document.querySelector('footer'); if (!f || f.querySelector('a[href="/licensing/"]')) return; var t = f.querySelector('a[href="/terms/"]'), l = document.createElement('a'); l.href = '/licensing/'; l.textContent = 'Private Label'; if (t) { if (t.nextSibling && t.nextSibling.nodeName === 'BR' || t.previousSibling && t.previousSibling.nodeName === 'BR') { t.after(document.createElement('br'), l); } else { t.after(document.createTextNode(' · '), l); } } else { var d = document.createElement('div'); d.style.cssText = 'margin-top:8px'; d.appendChild(l); f.appendChild(d); } })();
   var st = document.createElement('style');
   st.textContent =
     '.mnav-btn{display:none;align-items:center;justify-content:center;gap:8px;height:44px;min-width:44px;padding:0 16px;border-radius:999px;border:0;background:#FB5588;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.18);font:600 12px/1 var(--body,system-ui);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;margin-left:10px;flex:none}' +
