@@ -286,9 +286,27 @@ footer{padding:28px 0 40px;font-size:13px;color:var(--soft);display:flex;justify
   const st0 = u.searchParams.get('start');
   if (st0 === 'buy' || st0 === 'call') sessionStorage.setItem('ls', st0);
   const START = sessionStorage.getItem('ls') || '';
+  // Anonymous click counter (counts only). Email links count once; the emailed portal link (?t=) never counts as a click. Skips the owner's own admin device.
+  try {
+    if (!localStorage.getItem('adm') && !navigator.webdriver) {
+      const hit = (kind) => fetch('/api/licensing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'hit', kind }), keepalive: true }).catch(() => {});
+      if ((st0 === 'buy' || st0 === 'call') && !u.searchParams.has('t')) hit(st0);
+      if (!sessionStorage.getItem('hv')) { sessionStorage.setItem('hv', '1'); hit('visit'); }
+    }
+  } catch (e) {}
+  // Personal outreach link (?r=CODE): count the click once per tab and prefill the email on the NDA form.
+  const r0 = u.searchParams.get('r');
+  if (/^[a-z0-9]{6,12}$/.test(r0 || '')) sessionStorage.setItem('lr', r0);
+  const REF = sessionStorage.getItem('lr') || '';
+  if (REF && r0 && !u.searchParams.has('t') && !sessionStorage.getItem('rc') && !localStorage.getItem('adm')) {
+    sessionStorage.setItem('rc', '1');
+    fetch('/api/licensing', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'oclick', r: REF, kind: st0 }) }).then((x) => x.json()).then((d) => {
+      const e = document.querySelector('#sign [name=email]'); if (d && d.email && e && !e.value) e.value = d.email;
+    }).catch(() => {});
+  }
   let tok = u.searchParams.get('t');
   if (tok) sessionStorage.setItem('lt', tok); else tok = sessionStorage.getItem('lt');
-  if (u.searchParams.has('t') || u.searchParams.has('start')) { u.searchParams.delete('t'); u.searchParams.delete('start'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
+  if (u.searchParams.has('t') || u.searchParams.has('start') || u.searchParams.has('r')) { u.searchParams.delete('t'); u.searchParams.delete('start'); u.searchParams.delete('r'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
   if (tok) openPortal(tok); else gate();
 
   function gate() {
@@ -339,7 +357,7 @@ footer{padding:28px 0 40px;font-size:13px;color:var(--soft);display:flex;justify
       if (sigNorm(v.signature) !== sigNorm(v.legalName)) return (err.textContent = 'Your signature must match your full legal name: ' + v.legalName);
       if (!$('#agree').checked) return (err.textContent = 'Please agree to sign electronically.');
       go.disabled = true; go.textContent = 'Signing…';
-      const r = await api({ action: 'sign', ...v, agree: true, agreeText: true, ndaVersion: ver, start: START }).catch(() => ({ ok: false }));
+      const r = await api({ action: 'sign', ...v, agree: true, agreeText: true, ndaVersion: ver, start: START, r: REF }).catch(() => ({ ok: false }));
       go.disabled = false; go.textContent = 'I agree and sign';
       if (!r.ok) return (err.textContent = r.error || 'Something went wrong. Please try again.');
       f.hidden = true; $('#again').hidden = true; $('#sentTo').textContent = v.email; $('#sent').hidden = false; scrollTo({ top: 0, behavior: 'smooth' });
