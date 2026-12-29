@@ -30,6 +30,7 @@ body{font-size:16px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.acts a,.acts button{font:inherit;font-size:14px;text-decoration:none;border:1px solid var(--hair);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--ink)}.acts .p{background:var(--pink);color:#fff;border-color:var(--pink)}
 .tl{list-style:none;margin:0;padding:0;font-size:14px}.tl li{padding:6px 0;border-bottom:1px dashed var(--hair);display:grid;grid-template-columns:130px 1fr;gap:8px}.tl li:last-child{border:0}.tl time{color:#7A665A}
 details{font-size:13px;color:#7A665A}
+.lic input,.lic select{margin:4px 0 8px;width:100%;font-size:14px;padding:8px 10px}.lic label{display:block;font-size:12px;color:#7A665A}.lic .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.lic .m{font-size:13px;margin:6px 0 0}
 </style></head><body><div class="wrap">
 <h1>Donutste Admin</h1><p class="fine" id="who"></p>
 <div id="login" class="card" hidden>
@@ -41,7 +42,7 @@ details{font-size:13px;color:#7A665A}
  <p class="fine">First time, or forgot your password? <a href="#" id="lnk">Email me a sign-in link</a>. Open it, then tap <b>Set password</b>.</p>
 </div>
 <div id="app" hidden>
- <div class="tabs"><button data-v="signers" class="on">Licensing portal</button><button data-v="orders">Orders</button>
+ <div class="tabs"><button data-v="signers" class="on">Licensing portal</button><button data-v="orders">Orders</button><button data-v="lset">Licensing settings</button>
   <span id="ordopts" hidden>&nbsp;Last <select id="days"><option>3</option><option selected>14</option><option>30</option><option>90</option></select> days &nbsp;<select id="src"><option value="">From Square</option><option value="backup">From our backup copy</option></select></span>
   <button id="setpw" style="margin-left:auto">Set password</button><button id="out">Sign out</button></div>
  <div id="pwbox" class="card" hidden style="margin-bottom:16px"><p id="pwnote" style="margin-top:0">Choose your admin password (at least 10 characters). After this you sign in with your email and password, no link needed.</p>
@@ -95,6 +96,28 @@ details{font-size:13px;color:#7A665A}
     if (r.error || r.status !== 200) return ($('#out1').innerHTML = '<p class="err">' + esc(r.error || 'Could not load. Square may be down.') + '</p>');
     if (view === 'signers') {
       const s = r.signers || [];
+      const lr = await api({ action: 'admin', a, view: 'licenses' }).catch(() => ({}));
+      const lics = lr.licenses || [], lstates = lr.states || [];
+      const lset = lr.off ? {} : await api({ action: 'admin', a, view: 'settings' }).catch(() => ({}));
+      const licOf = (id) => lics.find((l) => l.customer === id);
+      const today = new Date().toLocaleDateString('en-US', { timeZone: 'America/New_York', dateStyle: 'long' });
+      const licBox = (x) => {
+        const L = licOf(x.c.id);
+        if (lr.off) return '<div class="box"><h4>License</h4><p class="fine" style="margin:0">License signing needs the Supabase setup.</p></div>';
+        if (L) {
+          const chip = L.status === 'paid' ? '<span class="chip gr">paid ' + esc(ny(L.paidAt)) + '</span>' : L.status === 'signed' ? '<span class="chip pk">signed, waiting for payment</span>' : '<span class="chip">sent, waiting for signature</span>';
+          return '<div class="box lic"><h4>License</h4>' + chip + (L.countersigned ? '<span class="chip gr">countersigned</span>' : '') + '<div class="kv" style="margin-top:8px"><b>State</b><span>' + esc(L.state) + '</span><b>Fee</b><span>' + esc(L.fee) + '</span><b>Licensee</b><span>' + esc(L.entity) + '</span><b>ZIPs</b><span>' + esc(L.zips) + '</span>' + (L.signedAt ? '<b>Signed</b><span>' + esc(ny(L.signedAt)) + '</span>' : '') + (L.geo ? '<b>Mapped by</b><span>' + esc(L.geo) + '</span>' : '') + (L.selfServe ? '<b>How</b><span>Bought online (Buy now)</span>' : '') + '</div>' + (L.ownersWaiting && L.ownersWaiting.length ? '<p class="m">Waiting for owner covenant: ' + esc(L.ownersWaiting.join(', ')) + '</p>' : '') +
+            '<div class="acts"><button class="p" data-lv="' + L.id + '">View agreement' + (L.hasId ? ' + ID' : '') + '</button>' + (L.receiptUrl ? '<a href="' + esc(L.receiptUrl) + '" target="_blank" rel="noopener">Receipt</a>' : '') + (L.status !== 'paid' ? '<button data-lx="' + L.id + '">Cancel license</button>' : '') + '</div>' +
+            (L.training ? '<p class="m">Training quote: ' + esc(L.training.what) + ', ' + esc(L.training.amount) + (L.training.paid ? ' <span class="chip gr">paid</span>' : ' (sent, not paid yet)') + '</p>' : '') + (L.status !== 'prepared' ? '<form data-tq="' + L.id + '" style="margin-top:10px"><p class="m"><b>In-person training quote</b> (separate Square checkout, emailed to the shop)</p><div class="two"><label>Amount ($)<input name="amount" inputmode="decimal" required></label><label>What it covers<input name="what" value="In-person training (2 days, travel and lodging)"></label></div><button class="btn" type="submit">Send training quote</button> <span class="m err"></span></form>' : '') + (L.status !== 'prepared' && !L.countersigned ? '<form data-cs="' + L.id + '" style="margin-top:12px"><p class="m"><b>Countersign for Donutste Doughnuts LLC</b></p><div class="two"><label>Your name<input name="name" required></label><label>Title<input name="title" value="Owner" required></label></div><label>Signature (type your name)<input name="signature" required></label><button class="btn" type="submit">Countersign and email the shop</button> <span class="m err"></span></form>' : '') + '</div>';
+        }
+        const sts = lstates.map((s) => '<option value="' + s.code + '"' + (s.name === x.bstate ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('');
+        return '<div class="box lic"><h4>Prepare license</h4><form data-prep="' + esc(x.c.id) + '"><div class="two"><label>State<select name="state">' + sts + '</select></label><label>License fee ($)<input name="fee" inputmode="decimal" placeholder="20000" required></label></div>' +
+          '<label>Business legal name (Licensee)<input name="entity" value="' + esc(x.biz) + '" required></label><label>Approved location address<input name="address" required></label>' +
+          '<div class="two"><label>Territory ZIPs (location ZIP first, comma separated)<input name="zips" placeholder="32746, 32771" required></label><label>Territory name<input name="territoryName" placeholder="Lake Mary" value="' + esc(x.city) + '" required></label></div>' +
+          '<div class="two"><label>Effective date<input name="effectiveDate" value="' + esc(today) + '" required></label><label>Training<select name="training"><option value="virtual">Virtual (included)</option><option value="inperson">In-person (extra fees)</option><option value="hybrid">Hybrid (extra fees)</option></select></label></div>' +
+          '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="force" style="width:auto;margin:0"> Send anyway if the area looks taken</label>' +
+          '<button class="btn" type="submit">Send license to sign</button> <span class="m err"></span><p class="m fine">The shop gets an email to review, upload an ID and sign in the portal. The pay button appears only after they sign.</p></form></div>';
+      };
       const g = (c, k) => ((new RegExp('^' + k + ': (.*)$', 'm')).exec(c.note) || [])[1] || '';
       const cap = (x) => (x === x.toLowerCase() || x === x.toUpperCase()) ? x.toLowerCase().replace(/(^|[ \-'’])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()) : x;
       const phone = (x) => { const d = String(x || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10 ? '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6) : x; };
@@ -121,11 +144,12 @@ details{font-size:13px;color:#7A665A}
            '<div class="box"><h4>Contact</h4><div class="kv"><b>Email</b><span>' + esc(x.email) + '</span><b>Phone</b><span>' + esc(x.ph) + '</span><b>Business</b><span>' + esc(x.biz) + '</span><b>Title</b><span>' + esc(x.title) + '</span><b>City</b><span>' + esc(x.city) + '</span><b>State</b><span>' + esc(x.bstate) + '</span></div><div class="acts">' + (x.ph ? '<a class="p" href="tel:' + esc(String(x.ph).replace(/[^\d+]/g, '')) + '">Call</a>' : '') + '<a href="mailto:' + esc(x.email) + '">Email</a></div></div>' +
            '<div class="box"><h4>Call requests</h4>' + (x.calls.length ? x.calls.map((k) => '<div style="margin-bottom:10px">' + k.topics.map((t) => '<span class="chip pk">' + esc(t) + '</span>').join('') + '<ul style="margin:6px 0 0;padding-left:18px">' + k.times.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></div>').join('') : '<p class="fine" style="margin:0">None yet.</p>') + '</div>' +
            '<div class="box"><h4>Signature</h4><div class="kv"><b>Signed</b><span>' + esc(x.signed) + '</span><b>Typed name</b><span>' + esc(x.sig) + '</span><b>NDA</b><span>' + esc(x.ver.split(' (')[0]) + '</span></div><div class="acts"><button class="p" data-nda="' + esc(x.c.id) + '">View / print signed NDA</button></div><details style="margin-top:10px"><summary>Technical details</summary>IP ' + esc(x.ip) + '<br>' + esc(x.dev) + '<br>' + esc(x.ver) + '</details></div>' +
+           licBox(x) +
            '<div class="box"><h4>Activity (newest first)</h4><ul class="tl">' + (x.acts.length ? x.acts.map((a) => '<li><time>' + esc(short(a.t)) + '</time><span>' + esc(a.what) + '</span></li>').join('') : '<li><span>No activity yet.</span></li>') + '</ul></div>' +
           '</div></div>'; }).join('');
       };
       render(); $('#q').addEventListener('input', render); $('#fs').addEventListener('change', render);
-      $('#out1').addEventListener('click', async (e) => {
+      $('#out1').onclick = async (e) => {
         const top = e.target.closest('.top'); const nb = e.target.closest('[data-nda]');
         if (nb) {
           const w = window.open('', '_blank'); if (w) w.document.write('<p style="font-family:sans-serif">Loading…</p>');
@@ -133,13 +157,51 @@ details{font-size:13px;color:#7A665A}
           if (!w) return alert('Please allow pop-ups to open the NDA.');
           w.document.open(); w.document.write('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Signed NDA</title><body style="margin:24px"><p style="font-family:sans-serif"><button onclick="print()">Print or save as PDF</button></p>' + (x.html || '<p>Could not load.</p>') + '</body>'); w.document.close(); return;
         }
+        const lv = e.target.closest('[data-lv]'), lx = e.target.closest('[data-lx]');
+        if (lv) {
+          const w = window.open('', '_blank'); if (w) w.document.write('<p style="font-family:sans-serif">Loading…</p>');
+          const x = await api({ action: 'admin', a, view: 'license', lid: lv.dataset.lv }).catch(() => ({}));
+          if (!w) return alert('Please allow pop-ups to open the license.');
+          const idv = (x.ids || []).map((d) => '<p style="font-family:sans-serif"><b>Photo ID, ' + esc(d.who) + '</b> (link works for 10 minutes)</p>' + (d.type === 'application/pdf' || /hei[cf]/.test(d.type) ? '<p style="font-family:sans-serif"><a href="' + esc(d.url) + '" target="_blank">Open the ID file</a></p>' : '<img src="' + esc(d.url) + '" style="max-width:520px;width:100%;border:1px solid #ddd;border-radius:8px">')).join('') + (x.geo ? '<p style="font-family:sans-serif;font-size:13px;color:#7A665A">Location mapped by: ' + esc(x.geo) + '</p>' : '');
+          w.document.open(); w.document.write('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>License</title><body style="margin:24px"><p style="font-family:sans-serif"><button onclick="print()">Print or save as PDF</button></p>' + idv + (x.html || '<p>Could not load.</p>') + '</body>'); w.document.close(); return;
+        }
+        if (lx) { if (!confirm('Cancel this license? The shop will no longer be able to sign or pay it.')) return; const x = await api({ action: 'admin', a, view: 'void', lid: lx.dataset.lx }).catch(() => ({})); if (x.ok) load(); else alert(x.error || 'Could not cancel.'); return; }
         if (top && !e.target.closest('select')) { const d = $('#d' + top.dataset.i); d.hidden = !d.hidden; }
-      });
-      $('#out1').addEventListener('change', async (e) => {
+      };
+      $('#out1').onsubmit = async (e) => {
+        const f = e.target; if (!f.dataset.prep && !f.dataset.cs && !f.dataset.tq) return; e.preventDefault();
+        const m = f.querySelector('.err'), b = f.querySelector('button[type=submit]'); m.textContent = '';
+        const v = Object.fromEntries(new FormData(f));
+        if (f.dataset.prep && !confirm('Email this license to the shop to sign? Fee $' + v.fee + ', ' + f.state.options[f.state.selectedIndex].text + '.')) return;
+        b.disabled = true;
+        if (f.dataset.tq && !confirm('Email the shop a training checkout for $' + v.amount + '?')) { b.disabled = false; return; }
+        const x = await api({ action: 'admin', a, view: f.dataset.prep ? 'prepare' : f.dataset.tq ? 'training' : 'countersign', id: f.dataset.prep, lid: f.dataset.cs || f.dataset.tq, ...v }).catch(() => ({}));
+        b.disabled = false;
+        if (x.ok) { if (f.dataset.prep && !x.emailed) alert('Saved, but the email to the shop failed. Check their email address.'); load(); } else m.textContent = x.error || 'Could not save.';
+      };
+      $('#out1').onchange = async (e) => {
         const sel = e.target.closest('[data-st]'); if (!sel) return;
         const x = await api({ action: 'admin', a, view: 'status', id: sel.dataset.st, status: sel.value }).catch(() => ({}));
         const row = rows.find((y) => y.c.id === sel.dataset.st); if (x.ok && row) row.status = sel.value; else alert(x.error || 'Could not save the status.');
+      };
+    } else if (view === 'lset') {
+      const st = await api({ action: 'admin', a, view: 'settings' }).catch(() => ({}));
+      if (st.status !== 200) return ($('#out1').innerHTML = '<p class="err">Could not load settings.</p>');
+      const mc = Object.entries(st.majorCities || {}).map(([k, v]) => k + ': ' + v.join(', ')).join('\n');
+      $('#out1').innerHTML = '<form id="setf" class="box lic" style="max-width:760px"><h4>Buy now prices</h4><div class="two"><label>Major city fee ($)<input name="majorFee" value="' + (st.majorFee / 100) + '"></label><label>All other cities ($)<input name="otherFee" value="' + (st.otherFee / 100) + '"></label></div>' +
+        '<label>Major cities ($25K), one state per line. The location ZIP’s USPS city must match (city only, not suburbs). “New York City” covers all 5 boroughs.<textarea name="majorCities" rows="13" style="width:100%;font:14px/1.5 ui-monospace,Menlo,monospace;padding:10px;border:1px solid #D9C9B8;border-radius:10px">' + esc(mc) + '</textarea></label>' +
+        '<div class="two"><label>Move these ZIPs to the major-city price<input name="plus25" value="' + esc((st.plus25 || []).join(', ')) + '" placeholder="32789, 32792"></label><label>Move these ZIPs to the regular price<input name="minus25" value="' + esc((st.minus25 || []).join(', ')) + '"></label></div>' +
+        '<button class="btn" type="submit">Save settings</button> <span class="m" id="setmsg"></span></form>' +
+        '<div class="box" style="max-width:760px;margin-top:16px"><h4>ZIP price list</h4><p class="m fine">Pick a state to see every ZIP and its price. Move a ZIP with the boxes above.</p><div class="tools"><select id="zst">' + Object.keys(st.majorCities || {}).map((k) => '<option>' + k + '</option>').join('') + '</select><input id="zq" placeholder="Search ZIP or city"></div><div id="zl" style="max-height:420px;overflow:auto"></div></div>';
+      $('#setf').addEventListener('submit', async (e) => {
+        e.preventDefault(); $('#setmsg').textContent = 'Saving…';
+        const x = await api({ action: 'admin', a, view: 'savesettings', ...Object.fromEntries(new FormData(e.target)) }).catch(() => ({}));
+        $('#setmsg').textContent = x.ok ? 'Saved.' : (x.error || 'Could not save.'); if (x.ok) zload();
       });
+      let zr = [];
+      const zdraw = () => { const q = $('#zq').value.trim().toLowerCase(); const rows = zr.filter((r) => !q || (r[0] + ' ' + r[1]).toLowerCase().includes(q)); $('#zl').innerHTML = '<p class="m fine">' + rows.filter((r) => r[2] >= st.majorFee / 100).length + ' major-city ZIPs of ' + rows.length + ' shown</p><table><tr><th>ZIP</th><th>City</th><th>Price</th><th>Why</th></tr>' + rows.slice(0, 2000).map((r) => '<tr><td>' + r[0] + '</td><td>' + esc(r[1]) + '</td><td>$' + Number(r[2]).toLocaleString() + '</td><td>' + esc(r[3]) + '</td></tr>').join('') + '</table>'; };
+      const zload = async () => { $('#zl').innerHTML = '<p class="fine">Loading…</p>'; zr = (await api({ action: 'admin', a, view: 'zipprices', state: $('#zst').value }).catch(() => ({}))).rows || []; zdraw(); };
+      $('#zst').addEventListener('change', zload); $('#zq').addEventListener('input', zdraw); zload();
     } else {
       const o = r.orders || [];
       const tot = o.filter((x) => x.state !== 'CANCELED').reduce((n, x) => n + x.total, 0);
