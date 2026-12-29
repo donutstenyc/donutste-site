@@ -12,6 +12,7 @@ const { sendMail, esc } = require('./_lib/mail');
 const DOCS = require('./_lib/licensing-docs');
 const { listOrders, orderOp } = require('./_lib/backup');
 const LIC = require('./_lib/license');
+const OUT = require('./_lib/outreach');
 const SUPA = require('./_lib/supa');
 const TERR = require('./_lib/territory');
 
@@ -127,6 +128,7 @@ async function sign(b, req, res) {
   try { cust = await sq('/v2/customers', { method: 'POST', body: { ...base, phone_number: f.phone || undefined } }); }
   catch (e) { console.error('nda customer', e.message); cust = await sq('/v2/customers', { method: 'POST', body: { ...base, idempotency_key: uid() } }); }
   const id = cust.customer.id;
+  if (OUT.okCode(b.r)) { const o = await OUT.signed(b.r, id).catch(() => null); if (o) await addLine(id, 'Came from outreach link for ' + o.name + ' (' + o.email + ')').catch(() => {}); }
   const copy = signedCopy(f, when, ver);
   const to = process.env.INQUIRY_TO || process.env.ORDER_BCC;
   if (to) await sendMail(to, 'Licensing NDA signed: ' + f.legalName + ' (' + (f.company ? f.company + ', ' : '') + stateName(f.state) + ')', copy);
@@ -352,6 +354,14 @@ async function admin(b, req, res) {
   if (b.view === 'savesettings') return send(res, 200, await LIC.setSettings(b));
   if (b.view === 'zipprices') return send(res, 200, await LIC.zipPrices(b));
   if (b.view === 'training') { const r = await LIC.trainingQuote(b); return send(res, r.error ? 400 : 200, r); }
+  if (b.view === 'outreach') {
+    if (!SUPA.on()) return send(res, 200, { rows: [], off: true });
+    const paid = (await SUPA.rest('licenses?status=eq.paid&select=customer_id').catch(() => [])).map((x) => ({ customer: x.customer_id, paidAt: 1 }));
+    return send(res, 200, { rows: await OUT.list(paid), notify: !!(await OUT.prefs()).notify });
+  }
+  if (b.view === 'outreachadd') return send(res, 200, await OUT.add(Array.isArray(b.rows) ? b.rows : []));
+  if (b.view === 'outreachnotify') return send(res, 200, await OUT.setNotify(b.on === true));
+  if (b.view === 'traffic') { if (!SUPA.on()) return send(res, 200, { hits: [] }); return send(res, 200, { hits: await SUPA.rest('portal_hits?select=day,kind,n&order=day.desc&limit=5000').catch(() => []) }); }
   if (b.view === 'void') { const r = await LIC.voidLic(b, lctx); return send(res, r.error ? 400 : 200, r); }
   if (b.view === 'orderop') {
     if (!['complete', 'reopen', 'delete'].includes(b.op) || !b.id) return send(res, 400, { error: 'Bad request' });
@@ -417,6 +427,19 @@ module.exports = async (req, res) => {
       return send(res, r.error && !r.fee ? 400 : 200, r);
     }
     if (b.action === 'selftest') return send(res, 200, await LIC.selftest());
+    // Anonymous portal traffic: daily counts only (no IP, no cookies, nothing personal). Bots and scripts are skipped.
+    if (b.action === 'oclick') {
+      const ua = uaOf(req);
+      if (!ua || /bot|crawl|spider|slurp|preview|headless|python|curl|wget|scan|monitor|facebookexternalhit|lighthouse/i.test(ua)) return send(res, 200, {});
+      return send(res, 200, await OUT.click(String(b.r || ''), b.kind === 'call' ? 'call' : 'buy').catch(() => ({})));
+    }
+    if (b.action === 'hit') {
+      const k = String(b.kind || ''), ua = uaOf(req);
+      if (SUPA.on() && ['visit', 'buy', 'call'].includes(k) && ua && !/bot|crawl|spider|slurp|preview|headless|python|curl|wget|scan|monitor|facebookexternalhit|lighthouse/i.test(ua)) {
+        await SUPA.rpc('portal_hit', { lk: k }).catch((e) => console.error('hit', e.message));
+      }
+      return send(res, 200, { ok: true });
+    }
     if (b.action === 'adminlink') return await adminLink(b, req, res);
     if (b.action === 'adminpw') return await adminPw(b, req, res);
     if (b.action === 'admin') return await admin(b, req, res);
