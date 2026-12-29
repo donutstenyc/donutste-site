@@ -200,7 +200,7 @@ async function call(b, req, res) {
   const p = readToken(b.t);
   if (!p) return send(res, 401, { error: 'Your link expired. Please request a new one.' });
   const times = (Array.isArray(b.times) ? b.times : []).map((x) => clean(x, 60)).filter(Boolean).slice(0, 3);
-  const TOPICS = ['Custom recipe', 'Coffee consulting', 'Licensing the artisan dough recipe'];
+  const TOPICS = ['Custom recipe', 'Coffee consulting', 'Licensing the artisan dough recipe', 'Multiple locations'];
   const picked = (Array.isArray(b.topics) ? b.topics : [b.topics || b.topic]).map((x) => clean(x, 60)).filter((x) => TOPICS.includes(x));
   const topic = TOPICS.filter((x) => picked.includes(x)).join(', '), phone = clean(b.phone, 40), notes = clean(b.notes, 1200), tz = clean(b.tz, 60);
   if (!times.length) return send(res, 400, { error: 'Please pick at least one time that works for you.' });
