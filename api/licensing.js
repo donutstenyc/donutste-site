@@ -92,6 +92,8 @@ function signedCopy(f, when, ver) {
     '<br>Signed: ' + esc(when) + ' (New York time)<br>IP address: ' + esc(f.ip) + '<br>NDA version: ' + esc(ver) + '</p></div>';
 }
 
+// Deep links from outreach emails: carry ?start=buy|call into the emailed portal link.
+const startOf = (b) => (b.start === 'buy' || b.start === 'call' ? '&start=' + b.start : '');
 async function sign(b, req, res) {
   const f = {
     first: fixCaps(namePart(clean(b.first, 40))), middle: b.noMiddle === true ? '' : fixCaps(namePart(clean(b.middle, 40))), last: fixCaps(namePart(clean(b.last, 60))), email: clean(b.email, 160).toLowerCase(), company: clean(b.company, 120), title: clean(b.title, 80),
@@ -128,7 +130,7 @@ async function sign(b, req, res) {
   const copy = signedCopy(f, when, ver);
   const to = process.env.INQUIRY_TO || process.env.ORDER_BCC;
   if (to) await sendMail(to, 'Licensing NDA signed: ' + f.legalName + ' (' + (f.company ? f.company + ', ' : '') + stateName(f.state) + ')', copy);
-  const link = SITE + '/licensing/?t=' + makeToken({ c: id, e: f.email, s: f.states.join(',') });
+  const link = SITE + '/licensing/?t=' + makeToken({ c: id, e: f.email, s: f.states.join(',') }) + startOf(b);
   const ok = await sendMail(f.email, 'Your Private Label Our Viral Pastry Dough & Recipes portal link',
     '<div style="font-family:Arial,sans-serif;color:#22130B;max-width:620px;margin:0 auto;line-height:1.55"><p>Hi ' + esc(parts[0]) + ',</p>' +
     '<p>Thank you for signing the confidentiality agreement. Use this private link to open the licensing portal. It works for ' + LINK_DAYS + ' days and only for you, so please don’t forward it.</p>' +
@@ -149,7 +151,7 @@ async function link(b, req, res) {
   if (!okEmail(email)) return send(res, 400, { error: 'Please enter a valid email address.' });
   const c = await findSigner(email).catch((e) => { console.error('nda search', e.message); return null; });
   if (c) {
-    const l = SITE + '/licensing/?t=' + makeToken({ c: c.id, e: email, s: interestOf(c.note).join(',') });
+    const l = SITE + '/licensing/?t=' + makeToken({ c: c.id, e: email, s: interestOf(c.note).join(',') }) + startOf(b);
     await sendMail(email, 'Your Private Label Our Viral Pastry Dough & Recipes portal link', '<div style="font-family:Arial,sans-serif;color:#22130B;line-height:1.55"><p>Here is your private link to the Private Label Our Viral Pastry Dough &amp; Recipes portal. It works for ' + LINK_DAYS + ' days.</p><p><a href="' + esc(l) + '">Open the licensing portal</a></p></div>');
   }
   // Same answer either way, so the form can't be used to check who has signed.
