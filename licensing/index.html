@@ -82,13 +82,15 @@ footer{padding:28px 0 40px;font-size:13px;color:var(--soft);display:flex;justify
 .cover img{border-radius:18px;width:100%;aspect-ratio:4/3;object-fit:cover;pointer-events:none}
 .doc{background:#fff;border:1px solid var(--hair);border-radius:18px;padding:clamp(22px,4vw,50px);font-family:Georgia,serif;font-size:15.5px;line-height:1.65}
 .doc h1{font-size:34px}.doc h2{font-size:25px;margin:26px 0 8px}.doc hr{border:0;border-top:1px solid var(--hair);margin:22px 0}
+.twocta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.buyg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:22px;align-items:start}.mapc svg{width:100%;height:auto;display:block;margin-top:12px}.gone{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:15px}.gone s{color:#9C1446}.quote{background:#FDE3EC;border-radius:16px;padding:18px 20px;margin-top:14px}.quote .amt{font-size:34px;font-weight:700}@media(max-width:900px){.buyg{grid-template-columns:1fr}}
+.lsf{margin-top:26px}.lsf .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:14px}.lsf h4{font-size:20px;margin:22px 0 0}.lsf .ck{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin-top:12px}.lsf .ck input{width:auto;margin-top:4px}.paybox{background:#FDE3EC;border-radius:22px;padding:clamp(22px,4vw,40px);margin-bottom:22px;text-align:center}.paybox .amt{font-size:clamp(34px,5vw,54px);font-weight:700;margin:6px 0 14px}@media(max-width:640px){.lsf .grid{grid-template-columns:1fr}}
 .note{background:#fff;border:1px dashed #E5B3C3;border-radius:18px;padding:28px;font-size:17px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.chips button{font:inherit;font-size:14px;border:1px solid var(--hair);background:#fff;border-radius:999px;padding:8px 16px;cursor:pointer}.chips button.on{background:var(--pink);border-color:var(--pink);color:#fff}
 .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;margin-top:8px}.checks label{display:flex;gap:8px;align-items:center;font-size:15px;margin:0}.checks input{width:auto;margin:0}
 .bar2{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:16px}
 .times{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media (max-width:700px){.times{grid-template-columns:1fr}}
 .wm{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:.05;font-size:22px;font-weight:700;color:var(--ink);overflow:hidden;line-height:4;transform:rotate(-24deg) scale(1.4);white-space:pre-wrap;word-spacing:40px}
-@media print{header,.tabs,.bar2 .btn,.wm,footer,.phead{display:none!important}.pane{display:none!important}.pane.print{display:block!important;padding:0}.doc{border:0;padding:0}body{background:#fff}}
+@media print{header,.tabs,.bar2 .btn,.wm,footer,.phead,#licSign,.paybox{display:none!important}.pane{display:none!important}.pane.print{display:block!important;padding:0}.doc{border:0;padding:0}body{background:#fff}}
 .press{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}.press .pr{display:block;text-decoration:none;color:inherit;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:14px 16px;min-width:0}.press .pr:hover{border-color:var(--pink)}.press b{display:block;font-size:17px;line-height:1.2;overflow-wrap:anywhere}.press span{display:block;font-size:13px;opacity:.7;margin-top:4px}
 @media (max-width:520px){.press{grid-template-columns:1fr 1fr;gap:8px}.press .pr{padding:10px 12px}.press b{font-size:15px}.brandt b{font-size:15px}.brandt span{font-size:11.5px}}
 </style>
@@ -160,7 +162,7 @@ footer{padding:28px 0 40px;font-size:13px;color:var(--soft);display:flex;justify
  <p id="pmeta"></p>
 </div></section>
 <div class="wrap"><div class="in tabs" role="tablist">
- <button class="on" data-p="custom">Custom recipe</button><button data-p="coffee">Coffee consulting</button><button data-p="deck">Private-label licensing</button><button data-p="agreement">License agreement</button><button data-p="call">Book a call</button><button data-p="nda">Your signed NDA</button>
+ <button data-p="license" id="licTab" hidden>Your license</button><button class="on" data-p="custom">Custom recipe</button><button data-p="coffee">Coffee consulting</button><button data-p="deck">Private-label licensing</button><button data-p="buy">Buy now</button><button data-p="agreement">License agreement</button><button data-p="call">Book a call</button><button data-p="nda">Your signed NDA</button>
 </div></div>
 <div class="wrap"><div class="in">
 
@@ -177,19 +179,19 @@ footer{padding:28px 0 40px;font-size:13px;color:var(--soft);display:flex;justify
    <p class="lead" style="opacity:1;color:#3D0C1C">A pastry your customers can’t get anywhere else in town. No royalties. One upfront license fee.</p></div>
   <div class="slide blush"><div class="eb">The upside</div><h3>Why license with us</h3><div class="row why"><div class="bx"><b>A smarter alternative to franchising</b><span>A one-time license fee instead of franchise costs, with no franchise rules.</span></div><div class="bx"><b>No royalties</b><span>You pay once, not a cut of every sale.</span></div><div class="bx"><b>A perfect add-on to your existing business</b><span>It fits right into the menu and kitchen you already have.</span></div><div class="bx"><b>Made for ovens or fryers</b><span>We have products that work with a ventless oven or a small fryer with hood.</span></div></div></div>
   <div class="slide"><div class="eb">What you get</div><h3>Everything to make it like we do</h3>
-   <div class="row"><div class="bx"><b>The dough</b><span>Our secret dough recipe and method, sized for a small kitchen.</span></div><div class="bx"><b>Training</b><span>Virtual training included, or in-person training available*</span><span style="display:block;margin-top:6px;font-size:12px">*In-person or hybrid training has added fees, plus travel.</span></div><div class="bx"><b>City exclusivity</b><span>Only 2 shops in your city can license this dough for 2 years.</span></div><div class="bx"><b>No royalties</b><span>One upfront license fee.</span></div></div>
+   <div class="row"><div class="bx"><b>The dough</b><span>Our secret dough recipe and method, sized for a small kitchen.</span></div><div class="bx"><b>Training</b><span>Virtual training included, or in-person training available*</span><span style="display:block;margin-top:6px;font-size:12px">*In-person training is optional and quoted separately based on your location, travel and lodging.</span></div><div class="bx"><b>City exclusivity</b><span>Only 2 shops in your city can license this dough for 2 years.</span></div><div class="bx"><b>No royalties</b><span>One upfront license fee.</span></div></div>
    <p class="lead">Access to our viral pastry dough and recipes: viral flavors, best-selling flavor combinations, techniques, signature creations and more. All under your shop’s name, and the recipes stay a secret between us.</p></div>
   <div class="slide blush"><div class="eb">Endless flavors</div><h3>Access to our viral pastry dough and recipes:</h3><p class="lead" style="opacity:1">viral flavors, best-selling flavor combinations, techniques, signature creations and more.</p><div class="flv"><img src="/talea/caviar.jpg" alt=""><img src="/licensing/p/rolls_box.webp" alt=""><img src="/talea/mimosa.jpg" alt=""><img src="/licensing/p/rolls.webp" alt=""></div></div>
   <div class="slide"><div class="eb">What you need</div><h3>No big kitchen, no build-out</h3>
    <div class="row"><div class="bx"><b>1 · A little prep space</b><span>A counter to mix, shape and finish.</span></div><div class="bx"><b>2 · A ventless oven</b><span>No hood needed.</span></div><div class="bx"><b>or · A small fryer with hood</b></div></div></div>
   <div class="slide blush"><div class="eb">The investment</div>
    <div class="row" style="grid-template-columns:1.4fr 1fr"><div class="bx"><span style="margin:0">One-time license fee, set by your territory</span><div class="big" style="margin-top:10px">$20K–$25K</div><span>2-year license at one location. Our licensed viral pastry dough and licensed recipes.</span></div>
-   <div style="display:grid;gap:16px"><div class="bx"><b>Renew at 50% off</b><span>Keep the dough and your city spot for another 2 years.</span></div><div class="bx"><b>Only 2 per city</b><span>When your city’s two spots are taken, they’re gone.</span></div></div></div><p class="lead" style="margin-top:18px;opacity:1;font-weight:600">Have more than one location? Ask us about multi-location pricing.</p></div>
+   <div style="display:grid;gap:16px"><div class="bx"><b>Renew at 50% off</b><span>Keep the dough and your city spot for another 2 years.</span></div><div class="bx"><b>Only 2 per city</b><span>At least 20 miles apart. When your city’s two spots are taken, they’re gone.</span></div></div></div><p class="lead" style="margin-top:18px;opacity:1;font-weight:600">Have more than one location? Ask us about multi-location pricing.</p></div>
   <div class="slide" id="example"><div class="eb">Example numbers</div><h3>What you make per month</h3><p class="lead" style="margin-top:4px;font-weight:700;opacity:1">After ingredient cost: $0.70 per item already removed.</p><div class="exw"><table class="ex"><thead><tr><th>Items sold per week</th><th>Sell at $9</th><th>Sell at $11</th><th>Sell at $13</th></tr></thead><tbody><tr><td>50</td><td>$1,797</td><td>$2,230</td><td>$2,663</td></tr><tr><td>100</td><td>$3,594</td><td>$4,460</td><td>$5,326</td></tr><tr><td>200</td><td>$7,188</td><td>$8,920</td><td>$10,652</td></tr><tr><td>300</td><td>$10,782</td><td>$13,380</td><td>$15,978</td></tr><tr><td>500</td><td>$17,970</td><td>$22,300</td><td>$26,630</td></tr></tbody></table></div><p class="lead" style="font-style:italic;opacity:1">Keep in mind: your license lasts 2 years.</p><h3 style="margin-top:36px">2-year sales projection (after ingredient cost)</h3><p class="lead" style="margin-top:4px;font-weight:700;opacity:1">After ingredient cost: $0.70 per item already removed.</p><div class="exw"><table class="ex"><thead><tr><th>Items sold per week</th><th>Sell at $9</th><th>Sell at $11</th><th>Sell at $13</th></tr></thead><tbody><tr class="circ"><td>50</td><td>$43,160</td><td>$53,560</td><td>$63,960</td></tr><tr><td>100</td><td>$86,320</td><td>$107,120</td><td>$127,920</td></tr><tr><td>200</td><td>$172,640</td><td>$214,240</td><td>$255,840</td></tr><tr><td>300</td><td>$258,960</td><td>$321,360</td><td>$383,760</td></tr><tr><td>500</td><td>$431,600</td><td>$535,600</td><td>$639,600</td></tr></tbody></table></div><p class="excall">Even at just 50 items a week at $9, that’s $43,160 over 2 years after ingredient cost: more than double a $20,000 license fee.</p><p class="fine" style="margin-top:18px">Examples only, based on ingredient cost of about $0.70 per item. Figures are before labor, packaging, rent, card fees and taxes. These are not a promise or guarantee of sales or earnings. Your results depend on your location, pricing, volume and costs.</p></div>
-  <div class="slide" id="faq"><div class="eb">Questions</div><h3>Quick answers</h3><div class="faq"><details><summary>What does it cost?</summary><p>One upfront license fee of $20K–$25K, set by your territory. No royalties.</p></details><details><summary>How long is the license?</summary><p>2 years at one approved location. You can renew at 50% off the license fee.</p></details><details><summary>What’s included?</summary><p>Access to our licensed viral pastry dough and licensed recipes (flavors, best-selling flavor combinations, techniques and signature creations) plus hands-on training. Virtual training is included; in-person or hybrid has added fees plus travel.</p></details><details><summary>How many shops per area?</summary><p>Only 2 licensed locations per territory (listed ZIP codes).</p></details><details><summary>What equipment do I need?</summary><p>A little prep space and a ventless oven, or a small fryer with hood.</p></details><details><summary>Can I use the Donutste name or logo?</summary><p>No. You sell under your own shop’s name. The recipe stays confidential.</p></details><details><summary>Do you help with marketing or running my business?</summary><p>No. Training covers making the licensed dough only.</p></details><details><summary>Is this a franchise?</summary><p>No. It’s a recipe license only.</p></details><details><summary>What happens next?</summary><p>Review the agreement for your state, then book a call below to pick your territory.</p></details><details><summary>I have more than one location. Is there a deal?</summary><p>Yes. Each location needs its own license, and we offer multi-location pricing. Mention it when you book your call.</p></details></div></div>
+  <div class="slide" id="faq"><div class="eb">Questions</div><h3>Quick answers</h3><div class="faq"><details><summary>What does it cost?</summary><p>One upfront license fee: $25,000 in major cities, $20,000 everywhere else. No royalties.</p></details><details><summary>How long is the license?</summary><p>2 years at one approved location. You can renew at 50% off the license fee.</p></details><details><summary>What’s included?</summary><p>Access to our licensed viral pastry dough and licensed recipes (flavors, best-selling flavor combinations, techniques and signature creations) plus hands-on training. Virtual training is included. In-person training is optional and quoted separately based on your location, travel and lodging.</p></details><details><summary>How many shops per area?</summary><p>Only 2 licensed locations per city, at least 20 miles apart.</p></details><details><summary>What equipment do I need?</summary><p>A little prep space and a ventless oven, or a small fryer with hood.</p></details><details><summary>Can I use the Donutste name or logo?</summary><p>No. You sell under your own shop’s name. The recipe stays confidential.</p></details><details><summary>Do you help with marketing or running my business?</summary><p>No. Training covers making the licensed dough only.</p></details><details><summary>Is this a franchise?</summary><p>No. It’s a recipe license only.</p></details><details><summary>What happens next?</summary><p>Check your city on the map, then buy your license right here in the portal. Prefer to talk first? Book a call.</p></details><details><summary>I have more than one location. Is there a deal?</summary><p>Yes. Each location needs its own license, and we offer multi-location pricing. Mention it when you book your call.</p></details></div></div>
   <div class="slide"><div class="eb">How to start</div><h3>Claim your city’s spot</h3>
-   <div class="row"><div class="bx"><b>1 · Apply</b><span>Tell us about your shop.</span></div><div class="bx"><b>2 · Meet</b><span>A call about your shop and menu.</span></div><div class="bx"><b>3 · Sign</b><span>License agreement and fee.</span></div><div class="bx"><b>4 · Train and launch</b><span>Recipe, training, first bake.</span></div></div>
-   <p style="margin-top:26px"><a href="#" class="btn bigcta" data-goto="call" data-topic="Licensing the artisan dough recipe">Book your call</a></p><p class="fine" style="margin-top:12px">Or email <b>orders@donutste.com</b>.</p></div>
+   <div class="row"><div class="bx"><b>1 · Pick your spot</b><span>Check your city on the map.</span></div><div class="bx"><b>2 · Sign</b><span>Your state’s agreement, signed online.</span></div><div class="bx"><b>3 · Pay</b><span>Your license fee, securely through Square.</span></div><div class="bx"><b>4 · Train and launch</b><span>Recipe, training, first bake.</span></div></div>
+   <div class="twocta" style="margin-top:26px"><a href="#" class="btn bigcta" data-goto="buy">Buy now</a><a href="#" class="btn bigcta ghost" data-goto="call" data-topic="Licensing the artisan dough recipe">Book a call</a></div><p class="fine" style="margin-top:12px">Or email <b>orders@donutste.com</b>.</p></div>
  </div>
 </section>
 
@@ -198,6 +200,33 @@ footer{padding:28px 0 40px;font-size:13px;color:var(--soft);display:flex;justify
  <div class="chips" id="agChips"></div>
  <div id="agBody"></div>
  <p class="fine" style="margin-top:18px">Looking at another state? <select id="agAdd" style="width:auto;display:inline-block;margin:0 6px"></select> or <a href="#" data-goto="call">book a call</a> and tell us where.</p>
+</section>
+
+<section class="pane" id="p-license">
+ <div class="bar2"><div><div class="kicker">Your license</div><h3 style="font-size:34px;margin-top:6px" id="licTitle">Review and sign</h3></div><button class="btn ghost" id="licPrint" type="button">Print or save as PDF</button></div>
+ <div id="licTop"></div>
+ <div id="licDoc"></div>
+ <div id="licSign"></div>
+</section>
+
+<section class="pane" id="p-buy">
+ <div class="kicker">Buy now</div>
+ <h3 style="font-size:clamp(30px,4vw,44px);margin:6px 0 8px">Claim your city’s spot</h3>
+ <p class="lead" style="max-width:760px">Only 2 licensed locations per city, at least 20 miles apart. Crossed-off cities are taken. If your city isn’t crossed off, it’s open.</p>
+ <div class="buyg">
+  <div class="card mapc"><label style="font-size:14px">State<select id="byState"></select></label><div id="byMap"></div><div id="byGone"></div></div>
+  <form class="card lsf" id="buy-f" novalidate style="margin-top:0">
+   <h4 style="margin-top:0">Your location</h4>
+   <div class="grid"><label class="full" style="grid-column:1/-1">Business legal name<input name="entity" required></label>
+    <label style="grid-column:1/-1">Street address of your location<input name="address" required placeholder="123 Main St"></label>
+    <label>Location ZIP<input name="zip" required inputmode="numeric" maxlength="5"></label><label>Nearby ZIP <small>(optional)</small><input name="zip2" inputmode="numeric" maxlength="5"></label>
+    <label>Second nearby ZIP <small>(optional)</small><input name="zip3" inputmode="numeric" maxlength="5"></label></div>
+   <p class="fine">Your territory is your location’s ZIP plus up to 2 nearby ZIPs.</p>
+   <div id="byQuote"></div>
+   <p class="err" id="buy-err" style="color:#B3261E;font-weight:600;margin-top:12px"></p>
+   <div class="twocta"><button class="btn bigcta" type="submit" id="byGo">Check my spot and price</button><a href="#" class="btn ghost" data-goto="call" data-topic="Licensing the artisan dough recipe">Book a call instead</a></div>
+  </form>
+ </div>
 </section>
 
 <section class="pane" id="p-custom">
@@ -317,6 +346,45 @@ footer{padding:28px 0 40px;font-size:13px;color:var(--soft);display:flex;justify
     });
   }
 
+  // An owner opening their own link: only the agreement and the owner covenant form.
+  function ownerPage(o) {
+    const t = sessionStorage.getItem('lt') || new URLSearchParams(location.search).get('t');
+    document.querySelector('.tabs').style.display = 'none';
+    $('#pname').textContent = o.name; $('#pmeta').textContent = o.entity + ' · ' + o.stateName;
+    document.querySelectorAll('.pane').forEach((x) => x.classList.toggle('on', x.id === 'p-license'));
+    $('#licTitle').textContent = 'Owner covenant for ' + o.entity;
+    $('#licDoc').innerHTML = '<div class="doc">' + o.html + '</div>';
+    if (o.done) { $('#licTop').innerHTML = '<div class="paybox"><div class="kicker">Signed</div><p>Thank you, you already signed the owner covenant.</p></div>'; $('#licSign').innerHTML = ''; return; }
+    $('#licTop').innerHTML = '<p class="lead" style="max-width:760px">You were listed as an owner of ' + esc(o.entity) + '. Please read the agreement below (the owner covenant is in Section 4), then sign at the bottom and upload a photo ID.</p>';
+    const ini = o.name.trim().split(/\s+/).map((w) => w[0]).join('').toUpperCase();
+    $('#licSign').innerHTML = '<form class="card lsf" id="own-f" novalidate><h3 style="font-size:34px">Sign the owner covenant</h3><div class="grid"><label>Signature (type ' + esc(o.name) + ')<input name="signature" required autocomplete="off"></label><label>Your initials (' + esc(ini) + ')<input name="initials" required maxlength="6" autocomplete="off"></label></div>' +
+      '<h4>Photo ID</h4><p class="fine">A clear photo or PDF of your government-issued photo ID. Stored privately; only Donutste can see it.</p><input type="file" name="idFile" accept="image/*,application/pdf" required style="margin-top:10px">' +
+      '<label class="ck"><input type="checkbox" name="agree"> I have read the agreement and agree to the owner covenant, and I agree that typing my name is my legal signature.</label><p class="err" id="own-err" style="color:#B3261E;font-weight:600;margin-top:14px"></p><button class="btn bigcta" type="submit">Sign</button></form>';
+    const f = $('#own-f');
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault(); const err = $('#own-err'), btn = f.querySelector('button'); err.textContent = '';
+      if (!f.idFile.files[0]) return (err.textContent = 'Please upload a photo of your ID.');
+      if (!f.agree.checked) return (err.textContent = 'Please check the box.');
+      btn.disabled = true; btn.textContent = 'Signing…';
+      try {
+        const idFile = await readIdFile(f.idFile.files[0]);
+        const r = await api({ action: 'ownersign', t, signature: f.signature.value, initials: f.initials.value, agree: true, idFile });
+        if (!r.ok) throw new Error(r.error || 'Something went wrong. Please try again.');
+        $('#licSign').innerHTML = ''; $('#licTop').innerHTML = '<div class="paybox"><div class="kicker">Signed</div><p>Thank you! Your signature and ID are saved.</p></div>'; scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = 'Sign'; }
+    });
+  }
+  // Photos are shrunk in the browser so the upload stays small. PDFs and other files go as they are (max 3 MB).
+  const readIdFile = (file) => new Promise((ok, no) => {
+    const b64 = (blob, type) => { const fr = new FileReader(); fr.onload = () => ok({ type, data: String(fr.result).split(',')[1] }); fr.onerror = () => no(new Error('We couldn’t read that file.')); fr.readAsDataURL(blob); };
+    const raw = () => { if (file.size > 3.1 * 1024 * 1024) return no(new Error('The ID file must be under 3 MB. Try a photo instead.')); b64(file, (file.type || '').toLowerCase()); };
+    if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) return raw();
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 1800 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob((bl) => bl ? b64(bl, 'image/jpeg') : raw(), 'image/jpeg', 0.85); };
+    img.onerror = () => { URL.revokeObjectURL(u); raw(); };
+    img.src = u;
+  });
+
   async function openPortal(t) {
     const r = await fetch('/api/licensing?t=' + encodeURIComponent(t)).then(async (x) => ({ ok: x.ok, ...(await x.json().catch(() => ({}))) })).catch(() => ({ ok: false }));
     if (!r.ok) {
@@ -325,6 +393,7 @@ footer{padding:28px 0 40px;font-size:13px;color:var(--soft);display:flex;justify
       $('#again').scrollIntoView(); return;
     }
     $('#gate').style.display = 'none'; $('#portal').style.display = 'block';
+    if (r.ownerOnly) return ownerPage(r.ownerOnly);
     $('#hpill').textContent = 'Book a call'; $('#hpill').href = '#'; $('#hpill').dataset.goto = 'call';
     $('#pname').textContent = r.name;
     $('#pmeta').textContent = [r.company, r.stateName, r.email].filter(Boolean).join(' · ');
@@ -372,7 +441,100 @@ footer{padding:28px 0 40px;font-size:13px;color:var(--soft);display:flex;justify
     const print0 = () => window.print();
     $('#agPrint').addEventListener('click', () => print('p-agreement', 'agreementPrint', cur));
     $('#ndaPrint').addEventListener('click', () => print('p-nda', 'ndaPrint'));
-    show('custom');
+    const L = r.license;
+    const initials = (n) => String(n || '').trim().split(/\s+/).map((w) => w[0] || '').join('').toUpperCase();
+    const renderLic = (L) => {
+      $('#licTab').hidden = false;
+      $('#licDoc').innerHTML = '<div class="doc">' + L.html + '</div>';
+      $('#licSign').innerHTML = ''; $('#licTop').innerHTML = '';
+      if (L.status === 'paid') {
+        $('#licTitle').textContent = 'Signed and paid';
+        $('#licTop').innerHTML = '<div class="paybox"><div class="kicker">License fee paid</div><div class="amt">' + esc(L.fee) + '</div><p>Paid ' + esc(L.paidAt) + '. Thank you! We’ll be in touch to schedule your training.</p>' + (L.receiptUrl ? '<p><a href="' + esc(L.receiptUrl) + '" target="_blank" rel="noopener" style="color:var(--deep);font-weight:700">View your receipt</a></p>' : '') + '</div>';
+      }
+      if (L.status === 'paid') {} else if (L.status === 'signed') {
+        $('#licTitle').textContent = 'Signed. Next: pay your license fee';
+        $('#licTop').innerHTML = '<div class="paybox"><div class="kicker">Pay your license fee</div><div class="amt">' + esc(L.fee) + '</div><p>Due within 5 days of signing. You’ll pay securely through Square.</p>' + (L.payUrl ? '<p style="margin-top:18px"><a class="btn bigcta" href="' + esc(L.payUrl) + '">Pay your license fee</a></p>' : '<p>We’ll email you a secure payment link shortly.</p>') + '<p class="fine" style="margin-top:12px">Already paid? <a href="#" id="licRe" style="color:var(--deep);font-weight:700">Refresh</a></p></div>';
+        const re = $('#licRe'); if (re) re.addEventListener('click', (e) => { e.preventDefault(); location.reload(); });
+        if (L.ownersWaiting && L.ownersWaiting.length && L.status !== 'prepared') $('#licTop').insertAdjacentHTML('beforeend', '<p class="fine">Waiting for the owner covenant from ' + esc(L.ownersWaiting.join(' and ')) + '. We emailed them a link.</p>');
+      } else {
+        $('#licTitle').textContent = 'Review and sign: ' + L.stateName;
+        $('#licTop').innerHTML = '<p class="lead" style="max-width:760px">Read your license agreement below. When you’re ready, upload a photo ID and sign at the bottom. After you sign, you can pay the ' + esc(L.fee) + ' license fee right here.</p>';
+        $('#licSign').innerHTML = '<form class="card lsf" id="lic-f" novalidate><h3 style="font-size:34px">Sign your license</h3><p class="fine">Typed signatures must match full legal names exactly. Initials go next to the training notice at the top of the agreement.</p>' +
+          '<h4>You (signing for ' + esc(L.entity) + ')</h4><div class="grid"><label>Your full legal name<input name="signerName" required value="' + esc(r.name || '') + '"></label><label>Your title<input name="signerTitle" required placeholder="Owner"></label>' +
+          '<label>Signature (type your full legal name)<input name="signerSignature" required autocomplete="off"></label><label>Your initials<input name="signerInitials" required maxlength="6" autocomplete="off"></label></div>' +
+          '<h4>Owners</h4><p class="fine">List the owners of the business (up to 2). Each owner signs the confidentiality and non-compete covenant. If you are an owner, enter your own name. Any other owner gets an email to sign and upload their own ID.</p><div class="grid"><label>Owner 1 full legal name<input name="owner1Name" required></label><label>Owner 1 email<input name="owner1Email" type="email"></label><label>Owner 2 full legal name <small>(if any)</small><input name="owner2Name"></label><label>Owner 2 email<input name="owner2Email" type="email"></label></div>' +
+          '<h4>Photo ID</h4><p class="fine">A clear photo or PDF of the signer’s government-issued photo ID (driver’s license or passport). It is stored privately and only Donutste can see it.</p><input type="file" name="idFile" accept="image/*,application/pdf" required style="margin-top:10px">' +
+          '<label class="ck"><input type="checkbox" name="agree"> I have read the license agreement above and agree to be bound by it, and I agree that typing my name is my legal signature.</label>' +
+          '<label class="ck"><input type="checkbox" name="authorized"> I am authorized to sign for ' + esc(L.entity) + '.</label>' +
+          '<p class="err" id="lic-err" style="color:#B3261E;font-weight:600;margin-top:14px"></p><button class="btn bigcta" type="submit" style="margin-top:8px">Sign license</button></form>';
+        const f = $('#lic-f');
+        f.signerName.addEventListener('input', () => { if (!f.owner1Name.dataset.t) f.owner1Name.value = f.signerName.value; });
+        f.owner1Name.addEventListener('input', () => { f.owner1Name.dataset.t = 1; });
+        f.owner1Name.value = r.name || '';
+        f.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const err = $('#lic-err'), btn = f.querySelector('button[type=submit]'); err.textContent = '';
+          const v = {}; ['signerName', 'signerTitle', 'signerSignature', 'signerInitials', 'owner1Name', 'owner1Email', 'owner2Name', 'owner2Email'].forEach((k) => { v[k] = f[k].value.trim(); });
+          const norm = (x) => x.replace(/\s+/g, ' ').trim().toLowerCase();
+          if (!v.signerName || !v.signerTitle) return (err.textContent = 'Please enter your full legal name and title.');
+          if (norm(v.signerSignature) !== norm(v.signerName)) return (err.textContent = 'Your signature must match your full legal name: ' + v.signerName);
+          if (v.signerInitials.toUpperCase() !== initials(v.signerName)) return (err.textContent = 'Please type your initials: ' + initials(v.signerName));
+          if (!v.owner1Name) return (err.textContent = 'Please list at least one owner.');
+          for (const k of [1, 2]) if (v['owner' + k + 'Name'] && norm(v['owner' + k + 'Name']) !== norm(v.signerName) && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v['owner' + k + 'Email'])) return (err.textContent = 'Please add an email for ' + v['owner' + k + 'Name'] + ' so they can sign.');
+          const file = f.idFile.files[0];
+          if (!file) return (err.textContent = 'Please upload a photo of your ID.');
+          if (!f.agree.checked || !f.authorized.checked) return (err.textContent = 'Please check both boxes.');
+          btn.disabled = true; btn.textContent = 'Signing…';
+          try {
+            const idFile = await readIdFile(file);
+            const res = await api({ action: 'licsign', t, lid: L.id, ...v, agree: true, authorized: true, idFile });
+            if (!res.ok) throw new Error(res.error || 'Something went wrong. Please try again.');
+            const n = await fetch('/api/licensing?t=' + encodeURIComponent(t)).then((x) => x.json()).catch(() => null);
+            renderLic(n && n.license ? n.license : { ...L, status: 'signed', payUrl: res.payUrl });
+            scrollTo({ top: 0, behavior: 'smooth' });
+          } catch (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = 'Sign license'; }
+        });
+      }
+    };
+    $('#licPrint').addEventListener('click', () => { document.querySelectorAll('.pane').forEach((x) => x.classList.toggle('print', x.id === 'p-license')); window.print(); });
+    if (L) renderLic(L);
+    // Buy now: state map with only the taken cities crossed off, then check the spot and price, then sign.
+    const bst = $('#byState');
+    bst.innerHTML = ags.filter((a) => a.html).map((a) => '<option value="' + a.code + '">' + esc(a.name) + '</option>').join('') + (r.states || []).filter((x) => x.ready && !ags.some((a) => a.code === x.code)).map((x) => '<option value="' + x.code + '">' + esc(x.name) + '</option>').join('');
+    const drawMap = async () => {
+      $('#byMap').innerHTML = '<p class="fine">Loading map…</p>'; $('#byGone').innerHTML = '';
+      const m = (await api({ action: 'licmap', t, state: bst.value }).catch(() => ({}))).map;
+      if (!m) { $('#byMap').innerHTML = ''; return; }
+      $('#byMap').innerHTML = '<svg viewBox="0 0 ' + m.w + ' ' + m.h + '" role="img" aria-label="Map of taken cities"><path d="' + m.d + '" fill="#FBF3EB" stroke="#22130B" stroke-width="1.2"/>' +
+        m.gone.map((g) => '<g><circle cx="' + g.pt[0] + '" cy="' + g.pt[1] + '" r="6" fill="#FB5588" opacity=".85"/><path d="M' + (g.pt[0] - 5) + ' ' + (g.pt[1] - 5) + 'l10 10M' + (g.pt[0] + 5) + ' ' + (g.pt[1] - 5) + 'l-10 10" stroke="#fff" stroke-width="2"/><title>' + esc(g.city) + ' (taken)</title></g>').join('') + '</svg>';
+      $('#byGone').innerHTML = m.gone.length ? '<p class="fine" style="margin:12px 0 0">Taken:</p><div class="gone">' + m.gone.map((g) => '<s>' + esc(g.city) + '</s>').join('') + '</div>' : '<p class="fine" style="margin-top:12px">No cities are taken in this state yet.</p>';
+    };
+    bst.addEventListener('change', () => { drawMap(); $('#byQuote').innerHTML = ''; quoted = null; $('#byGo').textContent = 'Check my spot and price'; });
+    let quoted = null, drawn = false;
+    const bf = $('#buy-f');
+    bf.addEventListener('input', (e) => { if (quoted && /zip|address/.test(e.target.name)) { quoted = null; $('#byQuote').innerHTML = ''; $('#byGo').textContent = 'Check my spot and price'; } });
+    bf.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = $('#buy-err'), go = $('#byGo'); err.textContent = '';
+      const v = { state: bst.value, entity: bf.entity.value.trim(), address: bf.address.value.trim(), zip: bf.zip.value.trim(), zip2: bf.zip2.value.trim(), zip3: bf.zip3.value.trim() };
+      if (!v.entity || !v.address || !/^\d{5}$/.test(v.zip)) return (err.textContent = 'Please fill in the business name, street address and a 5-digit ZIP.');
+      go.disabled = true;
+      if (!quoted) {
+        const q = await api({ action: 'licquote', t, ...v }).catch(() => ({}));
+        go.disabled = false;
+        if (!q.fee) return (err.textContent = q.error || 'Something went wrong. Please try again.');
+        $('#byQuote').innerHTML = '<div class="quote"><div class="fine">' + esc(q.city) + ', ZIPs ' + esc(q.zips.join(', ')) + '</div><div class="amt">' + esc(q.fee) + '</div><div>' + (q.ok ? 'Your spot is open. One upfront license fee, no royalties.' : '') + '</div></div>';
+        if (!q.ok) return (err.textContent = q.error);
+        quoted = q; go.textContent = 'Continue to your agreement'; return;
+      }
+      go.textContent = 'Preparing your agreement…';
+      const b = await api({ action: 'licbuy', t, ...v }).catch(() => ({}));
+      go.disabled = false; go.textContent = 'Continue to your agreement';
+      if (!b.ok) return (err.textContent = b.error || 'Something went wrong. Please try again.');
+      renderLic(b.license); show('license'); scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.addEventListener('click', (e) => { if (e.target.closest('[data-goto=buy],[data-p=buy]') && !drawn) { drawn = true; drawMap(); } });
+    show(L ? 'license' : 'custom');
     $('#call-f').addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = e.target, err = $('#call-err');
