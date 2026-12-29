@@ -126,7 +126,7 @@ async function sign(b, req, res) {
   const to = process.env.INQUIRY_TO || process.env.ORDER_BCC;
   if (to) await sendMail(to, 'Licensing NDA signed: ' + f.legalName + ' (' + (f.company ? f.company + ', ' : '') + stateName(f.state) + ')', copy);
   const link = SITE + '/licensing/?t=' + makeToken({ c: id, e: f.email, s: f.states.join(',') });
-  const ok = await sendMail(f.email, 'Your Artisan Recipe Licensing portal link',
+  const ok = await sendMail(f.email, 'Your Private Label Our Viral Dough Recipe portal link',
     '<div style="font-family:Arial,sans-serif;color:#22130B;max-width:620px;margin:0 auto;line-height:1.55"><p>Hi ' + esc(parts[0]) + ',</p>' +
     '<p>Thank you for signing the confidentiality agreement. Use this private link to open the licensing portal. It works for ' + LINK_DAYS + ' days and only for you, so please don’t forward it.</p>' +
     '<p style="margin:26px 0"><a href="' + esc(link) + '" style="background:#FB5588;color:#fff;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:bold">Open the licensing portal</a></p>' +
@@ -147,7 +147,7 @@ async function link(b, req, res) {
   const c = await findSigner(email).catch((e) => { console.error('nda search', e.message); return null; });
   if (c) {
     const l = SITE + '/licensing/?t=' + makeToken({ c: c.id, e: email, s: interestOf(c.note).join(',') });
-    await sendMail(email, 'Your Artisan Recipe Licensing portal link', '<div style="font-family:Arial,sans-serif;color:#22130B;line-height:1.55"><p>Here is your private link to the Artisan Recipe Licensing portal. It works for ' + LINK_DAYS + ' days.</p><p><a href="' + esc(l) + '">Open the licensing portal</a></p></div>');
+    await sendMail(email, 'Your Private Label Our Viral Dough Recipe portal link', '<div style="font-family:Arial,sans-serif;color:#22130B;line-height:1.55"><p>Here is your private link to the Private Label Our Viral Dough Recipe portal. It works for ' + LINK_DAYS + ' days.</p><p><a href="' + esc(l) + '">Open the licensing portal</a></p></div>');
   }
   // Same answer either way, so the form can't be used to check who has signed.
   send(res, 200, { ok: true });
@@ -214,7 +214,7 @@ async function call(b, req, res) {
     'Preferred times' + (tz ? ' (' + tz + ')' : '') + ':', ...times.map((x, i) => '  ' + (i + 1) + '. ' + x), notes && 'Notes: ' + notes, 'Requested: ' + when + ' (New York time)'].filter(Boolean);
   const to = process.env.INQUIRY_TO || process.env.ORDER_BCC;
   if (to) await sendMail(to, 'Licensing call request' + (topic ? ' (' + topic.toLowerCase() + ')' : '') + ': ' + name, '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5">' + lines.map(esc).join('<br>') + '</div>');
-  await sendMail(p.e, 'We got your call request: Artisan Recipe Licensing', '<div style="font-family:Arial,sans-serif;color:#22130B;line-height:1.55"><p>Hi ' + esc(cust.given_name || '') + ',</p><p>Thank you. We got your call request and will confirm one of these times by email:</p><p>' + times.map(esc).join('<br>') + '</p><p>Welcome home.</p></div>');
+  await sendMail(p.e, 'We got your call request: Private Label Our Viral Dough Recipe', '<div style="font-family:Arial,sans-serif;color:#22130B;line-height:1.55"><p>Hi ' + esc(cust.given_name || '') + ',</p><p>Thank you. We got your call request and will confirm one of these times by email:</p><p>' + times.map(esc).join('<br>') + '</p><p>Welcome home.</p></div>');
   send(res, 200, { ok: true });
 }
 
