@@ -359,6 +359,9 @@ async function selftest() {
     out.idRead = await S.fileUrl(p, 60).then((u) => fetch(u)).then((r) => r.text()).then((t) => t === 'selftest').catch((e) => (console.error('selftest read', e.message), false));
     await S.delFile(p).catch(() => {});
   }
+  // Spot lock: first claim wins, a second claimer is refused, release works.
+  const w = 'selftest-' + Date.now();
+  out.spotLock = await (async () => { const a = await S.rpc('try_lock', { lk: w, lwho: 'a', lsecs: 30 }), b = await S.rpc('try_lock', { lk: w, lwho: 'b', lsecs: 30 }); await S.unlock(w, 'a'); return a === true && b === false; })().catch((e) => (console.error('selftest lock', e.message), false));
   return out;
 }
 
