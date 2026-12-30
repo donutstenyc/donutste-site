@@ -7,7 +7,8 @@ const S = require('./supa');
 
 const DEFAULTS = {
   majorCities: { FL: ['Orlando', 'Miami', 'Tampa', 'Jacksonville', 'Fort Lauderdale'], GA: ['Atlanta'], AL: ['Birmingham'], SC: ['Charleston', 'Columbia'], NC: ['Charlotte', 'Raleigh'],
-    TN: ['Nashville', 'Memphis'], MS: ['Jackson'], LA: ['New Orleans', 'Baton Rouge'], CA: ['Los Angeles', 'San Francisco', 'San Diego', 'San Jose', 'Sacramento'], NY: ['New York City'], NJ: ['Newark', 'Jersey City'], PA: ['Philadelphia', 'Pittsburgh'], NV: ['Las Vegas', 'Reno'], NH: ['Manchester'] },
+    TN: ['Nashville', 'Memphis'], MS: ['Jackson'], LA: ['New Orleans', 'Baton Rouge'], CA: ['Los Angeles', 'San Francisco', 'San Diego', 'San Jose', 'Sacramento'], NY: ['New York City'], NJ: ['Newark', 'Jersey City'], PA: ['Philadelphia', 'Pittsburgh'], NV: ['Las Vegas', 'Reno'], NH: ['Manchester'],
+    AK: ['Anchorage'], AZ: ['Phoenix', 'Tucson', 'Scottsdale'], AR: ['Little Rock'], CO: ['Denver', 'Colorado Springs'], CT: ['Hartford', 'New Haven', 'Stamford'], DE: ['Wilmington'], DC: ['Washington'], HI: ['Honolulu'], ID: ['Boise'], IL: ['Chicago'], IN: ['Indianapolis'], IA: ['Des Moines'], KS: ['Wichita'], KY: ['Louisville', 'Lexington'], ME: ['Portland'], MD: ['Baltimore'], MA: ['Boston', 'Cambridge'], MI: ['Detroit', 'Grand Rapids'], MN: ['Minneapolis', 'St. Paul'], MO: ['Kansas City', 'St. Louis'], MT: ['Billings'], NE: ['Omaha', 'Lincoln'], NM: ['Albuquerque'], ND: ['Fargo'], OH: ['Columbus', 'Cleveland', 'Cincinnati'], OK: ['Oklahoma City', 'Tulsa'], OR: ['Portland'], RI: ['Providence'], SD: ['Sioux Falls'], TX: ['Houston', 'Dallas', 'Austin', 'San Antonio', 'Fort Worth'], UT: ['Salt Lake City'], VT: ['Burlington'], VA: ['Virginia Beach', 'Richmond', 'Arlington'], WA: ['Seattle', 'Spokane'], WV: ['Charleston'], WI: ['Milwaukee', 'Madison'], WY: ['Cheyenne'] },
   fee25: 2500000, fee20: 2000000, fee15: 1500000, premiumStates: ['FL'], zips25: [], zips20: [], zips15: [], trainerDayFee: '', holdoverDayFee: '', perTerritory: 2,
 };
 let cache = null, cacheAt = 0;
@@ -28,10 +29,11 @@ async function saveSettings(v) {
 }
 const NYC_CITIES = ['new york', 'brooklyn', 'bronx', 'staten island'];
 const isNyc = (zip) => { const z = Z()[zip]; if (!z || z[3] !== 'NY') return false; return NYC_CITIES.includes(z[0].toLowerCase()) || /^(111|113|114|116)/.test(zip) || ['11004', '11005'].includes(zip); };
+const cityKey = (s) => String(s).toLowerCase().replace(/^st\.?\s+/, 'saint ').replace(/^ft\.?\s+/, 'fort ').trim();
 function majorCityOf(zip, st) {
   const z = Z()[zip]; if (!z) return '';
   for (const c of st.majorCities[z[3]] || []) {
-    if (/^new york city$/i.test(c) ? isNyc(zip) : z[0].toLowerCase() === c.toLowerCase()) return c;
+    if (/^new york city$/i.test(c) ? isNyc(zip) : cityKey(z[0]) === cityKey(c)) return c;
   }
   return '';
 }
@@ -85,7 +87,7 @@ async function goneCities(state) {
   }
   return out.sort((a, b) => a.city.localeCompare(b.city));
 }
-const project = (m, lat, lon) => { const r = Math.PI / 180; return [m.t[0] + m.s * lon * r, m.t[1] - m.s * Math.log(Math.tan(Math.PI / 4 + (lat * r) / 2))]; };
+const project = (m, lat, lon) => { if (m.pr) return m.pr([lon, lat]); const r = Math.PI / 180; return [m.t[0] + m.s * lon * r, m.t[1] - m.s * Math.log(Math.tan(Math.PI / 4 + (lat * r) / 2))]; };
 // The map for one state: outline + only the gone cities (never the available ones).
 async function mapFor(state) {
   const m = GEO.map(state); if (!m) return null;
