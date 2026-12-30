@@ -1,5 +1,6 @@
 // Territory pricing + availability. ZIP data comes from api/_lib/geodata.js {zip:[USPS city, lat, lon, state]}.
-// Price: $25K when the location ZIP's USPS city is a major city in that state (city only, not the metro), else $20K. V can move single ZIPs in /admin.
+// Price (V 12-30): $25K when the location ZIP's USPS city is a major city in Florida, $20K for a major city in any other state, $15K everywhere else
+// (city only, not the metro). V can move single ZIPs between the three prices in /admin.
 const GEO = require('./geodata');
 const Z = () => GEO.zips();
 const S = require('./supa');
@@ -7,14 +8,18 @@ const S = require('./supa');
 const DEFAULTS = {
   majorCities: { FL: ['Orlando', 'Miami', 'Tampa', 'Jacksonville', 'Fort Lauderdale'], GA: ['Atlanta'], AL: ['Birmingham'], SC: ['Charleston', 'Columbia'], NC: ['Charlotte', 'Raleigh'],
     TN: ['Nashville', 'Memphis'], MS: ['Jackson'], LA: ['New Orleans', 'Baton Rouge'], CA: ['Los Angeles', 'San Francisco', 'San Diego', 'San Jose', 'Sacramento'], NY: ['New York City'], NJ: ['Newark', 'Jersey City'], PA: ['Philadelphia', 'Pittsburgh'] },
-  majorFee: 2500000, otherFee: 2000000, plus25: [], minus25: [], trainerDayFee: '', holdoverDayFee: '', perTerritory: 2,
+  fee25: 2500000, fee20: 2000000, fee15: 1500000, premiumStates: ['FL'], zips25: [], zips20: [], zips15: [], trainerDayFee: '', holdoverDayFee: '', perTerritory: 2,
 };
 let cache = null, cacheAt = 0;
 async function settings() {
   if (cache && Date.now() - cacheAt < 30000) return cache;
   let v = {};
   if (S.on()) { try { const r = await S.rest('settings?key=eq.licensing&select=value'); v = (r[0] || {}).value || {}; } catch (e) { console.error('settings', e.message); } }
-  cache = { ...DEFAULTS, ...v, majorCities: { ...DEFAULTS.majorCities, ...(v.majorCities || {}) } }; cacheAt = Date.now();
+  cache = { ...DEFAULTS, ...v, majorCities: { ...DEFAULTS.majorCities, ...(v.majorCities || {}) } };
+  // Older settings (2 prices): ZIPs moved to the old major price keep $25K, ZIPs moved to the old regular price keep $20K.
+  if (!v.zips25 && v.plus25) cache.zips25 = v.plus25;
+  if (!v.zips20 && v.minus25) cache.zips20 = v.minus25;
+  cacheAt = Date.now();
   return cache;
 }
 async function saveSettings(v) {
@@ -31,10 +36,11 @@ function majorCityOf(zip, st) {
   return '';
 }
 function priceOf(zip, st) {
-  if ((st.plus25 || []).includes(zip)) return { fee: st.majorFee, major: true, why: 'set by Donutste' };
-  if ((st.minus25 || []).includes(zip)) return { fee: st.otherFee, major: false, why: 'set by Donutste' };
-  const m = majorCityOf(zip, st);
-  return { fee: m ? st.majorFee : st.otherFee, major: !!m, why: m || '' };
+  for (const t of [25, 20, 15]) if ((st['zips' + t] || []).includes(zip)) return { fee: st['fee' + t], major: t > 15, why: 'set by Donutste' };
+  const m = majorCityOf(zip, st), z = Z()[zip];
+  if (!m) return { fee: st.fee15, major: false, why: '' };
+  const prem = z && (st.premiumStates || ['FL']).includes(z[3]);
+  return { fee: prem ? st.fee25 : st.fee20, major: true, why: m + (prem ? ' (Florida major city)' : ' (major city)') };
 }
 const zipInfo = (zip) => { const z = Z()[zip]; return z ? { zip, city: z[0], lat: z[1], lon: z[2], state: z[3] } : null; };
 const miles = (a, b) => { const R = 3958.8, r = Math.PI / 180, dl = (b.lat - a.lat) * r, dn = (b.lon - a.lon) * r; const h = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };

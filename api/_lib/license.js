@@ -395,15 +395,16 @@ async function trainingPaid(lic) {
   }
   return tq;
 }
-async function getSettings() { const s = await T.settings(); return { ...s, plus25: s.plus25 || [], minus25: s.minus25 || [] }; }
+async function getSettings() { const s = await T.settings(); return { ...s, zips25: s.zips25 || [], zips20: s.zips20 || [], zips15: s.zips15 || [] }; }
 async function setSettings(b) {
   const cur = await T.settings();
   const zl = (x) => [...new Set(String(x || '').split(/[\s,]+/).filter((z) => /^\d{5}$/.test(z)))];
   const mc = {};
   for (const line of String(b.majorCities || '').split('\n')) { const m = /^\s*([A-Z]{2})\s*:\s*(.+)$/i.exec(line); if (m && DOCS.states[m[1].toUpperCase()]) mc[m[1].toUpperCase()] = m[2].split(',').map((c) => clean(c, 60)).filter(Boolean); }
   const dollars = (x) => { const n = Math.round(parseFloat(String(x).replace(/[$,]/g, '')) * 100); return n >= 100000 ? n : null; };
-  const v = { majorCities: Object.keys(mc).length ? mc : cur.majorCities, majorFee: dollars(b.majorFee) || cur.majorFee, otherFee: dollars(b.otherFee) || cur.otherFee,
-    plus25: zl(b.plus25), minus25: zl(b.minus25), perTerritory: 2 };
+  const z25 = zl(b.zips25), z20 = zl(b.zips20).filter((z) => !z25.includes(z)), z15 = zl(b.zips15).filter((z) => !z25.includes(z) && !z20.includes(z));
+  const v = { majorCities: Object.keys(mc).length ? mc : cur.majorCities, fee25: dollars(b.fee25) || cur.fee25, fee20: dollars(b.fee20) || cur.fee20, fee15: dollars(b.fee15) || cur.fee15,
+    premiumStates: ['FL'], zips25: z25, zips20: z20, zips15: z15, plus25: [], minus25: [], perTerritory: 2 };
   await T.saveSettings(v);
   return { ok: true };
 }
