@@ -42,7 +42,7 @@ details{font-size:13px;color:#7A665A}
  <p class="fine">First time, or forgot your password? <a href="#" id="lnk">Email me a sign-in link</a>. Open it, then tap <b>Set password</b>.</p>
 </div>
 <div id="app" hidden>
- <div class="tabs"><button data-v="signers" class="on">Licensing portal</button><button data-v="orders">Orders</button><button data-v="lset">Licensing settings</button>
+ <div class="tabs"><button data-v="signers" class="on">Licensing portal</button><button data-v="orders">Orders</button><button data-v="lset">Licensing settings</button><button data-v="outreach">Outreach links</button>
   <span id="ordopts" hidden>&nbsp;Last <select id="days"><option>3</option><option selected>14</option><option>30</option><option>90</option></select> days &nbsp;<select id="src"><option value="">From Square</option><option value="backup">From our backup copy</option></select></span>
   <button id="setpw" style="margin-left:auto">Set password</button><button id="out">Sign out</button></div>
  <div id="pwbox" class="card" hidden style="margin-bottom:16px"><p id="pwnote" style="margin-top:0">Choose your admin password (at least 10 characters). After this you sign in with your email and password, no link needed.</p>
@@ -134,6 +134,17 @@ details{font-size:13px;color:#7A665A}
       });
       const ST = ['New', 'Call requested', 'Contacted', 'License sent', 'Signed', 'Not a fit'];
       $('#out1').innerHTML = '<div class="tools"><input id="q" placeholder="Search name, business, email, city"><select id="fs"><option value="">All statuses</option>' + ST.map((x) => '<option>' + x + '</option>').join('') + '</select></div><p class="fine" id="cnt"></p><div id="list"></div>';
+      // Portal traffic: anonymous link clicks and visits next to NDAs signed and licenses bought.
+      api({ action: 'admin', a, view: 'traffic' }).then((tr) => {
+        const nyDay = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+        const today = nyDay(Date.now()), wk = nyDay(Date.now() - 6 * 864e5);
+        const cnt = (days) => [days.filter((d) => d === today).length ? days.filter((d) => d === today).length : 0, days.filter((d) => d >= wk).length, days.length];
+        const sum = (kind) => { const h = (tr.hits || []).filter((x) => x.kind === kind); const f = (p) => h.filter(p).reduce((t, x) => t + x.n, 0); return [f((x) => x.day === today), f((x) => x.day >= wk), f(() => true)]; };
+        const rowsT = [['Buy now link clicks', sum('buy')], ['Book a call link clicks', sum('call')], ['All portal visits', sum('visit')], ['NDAs signed', cnt(s.map((c) => nyDay(c.created)))], ['Licenses bought (paid)', cnt(lics.filter((l) => l.paidAt).map((l) => nyDay(l.paidAt)))]];
+        const el = document.createElement('div'); el.className = 'box'; el.style.marginBottom = '18px';
+        el.innerHTML = '<h4>Portal traffic</h4><table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th style="text-align:left"></th><th>Today</th><th>Last 7 days</th><th>All time</th></tr>' + rowsT.map((r) => '<tr><td style="padding:4px 0">' + r[0] + '</td>' + r[1].map((v) => '<td style="text-align:center"><b>' + v + '</b></td>').join('') + '</tr>').join('') + '</table><p class="fine" style="margin:8px 0 0">Anonymous counts only. Clicks counted from Dec 29, 2026. Each browser tab counts as one visit; bots and your own admin device are skipped.</p>';
+        $('#out1').prepend(el);
+      }).catch(() => {});
       const render = () => {
         const q = $('#q').value.trim().toLowerCase(), fs = $('#fs').value;
         const show = rows.filter((x) => (!fs || x.status === fs) && (!q || [x.name, x.biz, x.email, x.city, x.ph].join(' ').toLowerCase().includes(q)));
@@ -184,6 +195,35 @@ details{font-size:13px;color:#7A665A}
         const x = await api({ action: 'admin', a, view: 'status', id: sel.dataset.st, status: sel.value }).catch(() => ({}));
         const row = rows.find((y) => y.c.id === sel.dataset.st); if (x.ok && row) row.status = sel.value; else alert(x.error || 'Could not save the status.');
       };
+    } else if (view === 'outreach') {
+      if (r.off) return ($('#out1').innerHTML = '<p class="err">Outreach links need the Supabase setup.</p>');
+      const rows = r.rows || [];
+      const csv = (list, name) => { const all = [['name', 'email', 'buy link', 'call link', 'status', 'clicks', 'first click', 'last click']].concat(list.map((x) => [x.name, x.email, x.buy, x.call, x.status || '', x.clicks || 0, x.first_click ? ny(x.first_click) : '', x.last_click ? ny(x.last_click) : ''])); const blob = new Blob([all.map((q) => q.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' }); const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = name; l.click(); };
+      const tally = (st) => rows.filter((x) => x.status === st).length;
+      const chip = (st) => st === 'Bought' ? 'chip gr' : st === 'Signed NDA' ? 'chip gr' : st === 'Clicked' ? 'chip pk' : 'chip';
+      $('#out1').innerHTML = '<div class="box" style="margin-bottom:16px"><h4>New outreach link</h4><form id="oq" class="two"><label>Shop name<input name="name" required></label><label>Email<input name="email" type="email" required></label><button class="btn" type="submit" style="margin-top:10px">Create link</button></form><div id="oqr"></div></div>' +
+        '<div class="box" style="margin-bottom:16px"><h4>Bulk</h4><p class="m fine">One shop per line: <b>name, email</b>. Or upload a CSV with those two columns.</p><textarea id="ob" rows="6" placeholder="Sweet Spot Bakery, hello@sweetspot.com"></textarea><p><input type="file" id="obf" accept=".csv,text/csv,text/plain"></p><button class="btn" id="obg">Create all and download CSV</button><p class="fine" id="obr"></p></div>' +
+        '<div class="box"><h4>Shops (' + rows.length + ')</h4><p class="m">' + ['Not clicked', 'Clicked', 'Signed NDA', 'Bought'].map((st) => '<span class="' + chip(st) + '">' + st + ': ' + tally(st) + '</span>').join('') + '</p>' +
+        '<p class="m"><label class="ck" style="display:inline-flex;gap:8px;align-items:center"><input type="checkbox" id="onot"' + (r.notify ? ' checked' : '') + ' style="width:auto;margin:0"> Email me when an outreach shop clicks for the first time</label> &nbsp; <button class="btn ghost" id="ocsv" type="button">Download all (CSV)</button></p>' +
+        '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th style="text-align:left">Shop</th><th style="text-align:left">Status</th><th>Clicks</th><th style="text-align:left">First / last click</th><th>Links</th></tr>' +
+        rows.map((x) => '<tr style="border-top:1px solid #eee"><td style="padding:6px 4px">' + esc(x.name) + '<br><span class="fine">' + esc(x.email) + '</span></td><td><span class="' + chip(x.status) + '">' + esc(x.status) + '</span>' + (x.nda_at ? '<br><span class="fine">NDA ' + esc(ny(x.nda_at)) + '</span>' : '') + '</td><td style="text-align:center">' + (x.clicks || 0) + '</td><td class="fine">' + (x.first_click ? esc(ny(x.first_click)) + '<br>' + esc(ny(x.last_click)) : '') + '</td><td style="white-space:nowrap"><button type="button" class="btn ghost" data-copy="' + esc(x.buy) + '" style="min-height:34px;padding:0 12px;font-size:13px">Copy Buy</button> <button type="button" class="btn ghost" data-copy="' + esc(x.call) + '" style="min-height:34px;padding:0 12px;font-size:13px">Copy Call</button></td></tr>').join('') + '</table></div></div>';
+      const linkBox = (x) => '<p class="m"><b>' + esc(x.name) + '</b></p><p class="m">Buy now: <input readonly value="' + esc(x.buy) + '" onclick="this.select()"></p><p class="m">Book a call: <input readonly value="' + esc(x.call) + '" onclick="this.select()"></p>';
+      $('#oq').onsubmit = async (e) => { e.preventDefault(); const f = e.target; const x = await api({ action: 'admin', a, view: 'outreachadd', rows: [{ name: f.name.value, email: f.email.value }] }).catch(() => ({})); $('#oqr').innerHTML = x.rows && x.rows[0] ? linkBox(x.rows[0]) : '<p class="err">Please enter a shop name and a valid email.</p>'; };
+      $('#obf').onchange = async (e) => { const fl = e.target.files[0]; if (fl) $('#ob').value = (await fl.text()).split(/\r?\n/).filter((l) => l.trim() && !/^\s*"?name"?\s*,/i.test(l)).join('\n'); };
+      $('#obg').onclick = async () => {
+        const list = $('#ob').value.split(/\r?\n/).map((l) => { const m = /^\s*"?([^",]*(?:"[^"]*")?[^,]*?)"?\s*,\s*"?([^\s",]+@[^\s",]+)"?/.exec(l); return m ? { name: m[1].replace(/"/g, '').trim(), email: m[2] } : { name: l, email: '' }; }).filter((x) => x.name.trim());
+        if (!list.length) return ($('#obr').textContent = 'Paste at least one line: name, email');
+        $('#obr').textContent = 'Creating…';
+        const x = await api({ action: 'admin', a, view: 'outreachadd', rows: list }).catch(() => ({}));
+        if (!x.rows) return ($('#obr').textContent = 'Something went wrong. Please try again.');
+        csv(x.rows, 'donutste-outreach-links.csv');
+        $('#obr').textContent = x.rows.length + ' links ready (' + x.created + ' new). CSV downloaded.' + (x.bad.length ? ' Skipped ' + x.bad.length + ' lines without a valid name and email: ' + x.bad.slice(0, 5).join(' | ') : '');
+        setTimeout(load, 1500);
+      };
+      $('#onot').onchange = (e) => api({ action: 'admin', a, view: 'outreachnotify', on: e.target.checked });
+      $('#ocsv').onclick = () => csv(rows, 'donutste-outreach-status.csv');
+      $('#out1').onclick = (e) => { const b = e.target.closest('[data-copy]'); if (!b) return; navigator.clipboard.writeText(b.dataset.copy).then(() => { const t = b.textContent; b.textContent = 'Copied'; setTimeout(() => (b.textContent = t), 1200); }); };
+      $('#out1').onsubmit = null;
     } else if (view === 'lset') {
       const st = await api({ action: 'admin', a, view: 'settings' }).catch(() => ({}));
       if (st.status !== 200) return ($('#out1').innerHTML = '<p class="err">Could not load settings.</p>');
