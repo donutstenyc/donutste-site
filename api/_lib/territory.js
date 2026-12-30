@@ -7,7 +7,7 @@ const S = require('./supa');
 
 const DEFAULTS = {
   majorCities: { FL: ['Orlando', 'Miami', 'Tampa', 'Jacksonville', 'Fort Lauderdale'], GA: ['Atlanta'], AL: ['Birmingham'], SC: ['Charleston', 'Columbia'], NC: ['Charlotte', 'Raleigh'],
-    TN: ['Nashville', 'Memphis'], MS: ['Jackson'], LA: ['New Orleans', 'Baton Rouge'], CA: ['Los Angeles', 'San Francisco', 'San Diego', 'San Jose', 'Sacramento'], NY: ['New York City'], NJ: ['Newark', 'Jersey City'], PA: ['Philadelphia', 'Pittsburgh'] },
+    TN: ['Nashville', 'Memphis'], MS: ['Jackson'], LA: ['New Orleans', 'Baton Rouge'], CA: ['Los Angeles', 'San Francisco', 'San Diego', 'San Jose', 'Sacramento'], NY: ['New York City'], NJ: ['Newark', 'Jersey City'], PA: ['Philadelphia', 'Pittsburgh'], NV: ['Las Vegas', 'Reno'], NH: ['Manchester'] },
   fee25: 2500000, fee20: 2000000, fee15: 1500000, premiumStates: ['FL'], zips25: [], zips20: [], zips15: [], trainerDayFee: '', holdoverDayFee: '', perTerritory: 2,
 };
 let cache = null, cacheAt = 0;
