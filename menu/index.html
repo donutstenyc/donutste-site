@@ -311,6 +311,7 @@ var EV=(function(){var m=location.pathname.match(/^\/([a-z-]+)(?:\/order)?\/?$/)
 if(EV){if(ymd(bakeryNow().d)>EV.end){location.replace('/');return}var _d={};_d[EV.key]=EV.day;DAYS=_d;document.body.classList.add('ev');evPage()}
 function dateFor(D){if(D.date){var q=D.date.split('-');return new Date(+q[0],q[1]-1,+q[2])}if(D.popup){if(!POPUP)return null;var p=POPUP.date.split('-');return new Date(+p[0],p[1]-1,+p[2])}return nextDate(D.dow,D.hours)}
 function hoursFor(D){return D.popup?(POPUP?POPUP.hours:''):D.hours}
+function noteFor(D){return D.popup&&POPUP&&POPUP.note?'<div style="background:#FB5588;color:#fff;border-radius:14px;padding:14px 18px;margin:12px 0;font-size:17px;line-height:1.35;font-weight:700;text-transform:none;letter-spacing:0">'+POPUP.note+'</div>':''}
 function addrFor(D){return D.popup?(POPUP?[POPUP.place,POPUP.addr].filter(Boolean).join(', '):''):D.addr}
 // Plant-based unless Square says otherwise (e.g. "(contains dairy & meat)" in the name, or "contains meat/dairy" / "not plant-based" in the description).
 function isPlant(it){return !/contains[^.()]*\b(meat|dairy|milk|eggs?|bacon|pork|chicken|fish)\b|not plant[- ]?based|non[- ]?plant/i.test([it.name,it.tag,it.desc].join(' '))}
@@ -347,7 +348,7 @@ var drawn={};
 function render(){
   menu.innerHTML=Object.keys(DAYS).map(function(d){var D=DAYS[d],shown=ITEMS.filter(function(it){return it.days.indexOf(d)>=0}),dt=dateFor(D);
     var notes=[];shown.forEach(function(it){var n=notesFor(it);(/\bbox\b/i.test(it.name)?n:n.slice(0,1)).forEach(function(k){if(k!=='wheat'&&notes.indexOf(k)<0)notes.push(k)})});shown.forEach(function(it){notesFor(it).slice(1).forEach(function(k){if(notes.length<shown.length&&k!=='wheat'&&notes.indexOf(k)<0)notes.push(k)})});
-    var when=D.popup?(POPUP?'<b>'+fmt(dt)+'</b> &middot; '+POPUP.hours+'<br>'+[POPUP.place,POPUP.addr].filter(Boolean).join(' &middot; '):'The day and the place change every time.'):'Pickup <b>'+fmt(dt)+'</b> &middot; '+D.hours+'<br>'+(D.place?D.addr:'Lake Mary');
+    var when=D.popup?(POPUP?'<b>'+fmt(dt)+'</b> &middot; '+POPUP.hours+'<br>'+[POPUP.place,POPUP.addr].filter(Boolean).join(' &middot; ')+noteFor(D):'The day and the place change every time.'):'Pickup <b>'+fmt(dt)+'</b> &middot; '+D.hours+'<br>'+(D.place?D.addr:'Lake Mary');
     var bot=shown.filter(function(x){return x.bottle});shown=shown.filter(function(x){return !x.bottle});var seenG={},rows=shown.filter(function(it){if(!it.group)return true;if(seenG[it.group])return false;seenG[it.group]=1;return true});
     if(d==='Tal'){var bx=rows.filter(function(x){return /\bbox\b/i.test(x.name)}),ex=rows.filter(function(x){return !/\bbox\b/i.test(x.name)});if(bx.length&&ex.length)rows=[{xhd:1}].concat(ex,[{xhd:2}],bx)}
     var body=shown.length?rows.map(function(it,i){if(it.xhd)return it.xhd===1?'<div class="bhd" id="extras-'+d+'"><div class="kicker">Extra items</div><p>Just added for the pop-up. Limited quantities.</p></div>':'<div class="bhd"><div class="kicker">The pastry box</div></div>';i-=rows.slice(0,i).filter(function(x){return x.xhd}).length;return it.group?boxRowHTML(it,shown.filter(function(x){return x.group===it.group}),i,d):rowHTML(it,i,d)}).join('')+(d==='Wed'&&!LIVE?'<p class="src">Preview: this week&rsquo;s Wednesday flyer. Every day loads live from Square at launch.</p>':''):
@@ -395,7 +396,7 @@ var SQ=null,card=null;
 function loadSquare(){if(SQ)return SQ;SQ=fetch('/api/config').then(function(r){return r.json()}).then(function(c){if(!c.applicationId)throw new Error('cfg');return new Promise(function(ok,no){var sc=document.createElement('script');sc.src=c.env==='sandbox'?'https://sandbox.web.squarecdn.com/v1/square.js':'https://web.squarecdn.com/v1/square.js';sc.onload=function(){ok(window.Square.payments(c.applicationId,c.locationId))};sc.onerror=no;document.head.appendChild(sc)})});SQ.catch(function(){SQ=null});return SQ}
 document.getElementById('cobtn').addEventListener('click',function(e){e.preventDefault();var D=DAYS[box.day],dt=dateFor(D);
   pn.innerHTML='<button class="x" type="button" data-close aria-label="Close">&times;</button><div class="kicker">Checkout</div><h3>Your box</h3>'+
-  '<div class="pick"><b>Pickup '+fmt(dt)+'</b><span>'+hoursFor(D)+' &middot; '+addrFor(D)+'</span></div>'+
+  '<div class="pick"><b>Pickup '+fmt(dt)+'</b><span>'+hoursFor(D)+' &middot; '+addrFor(D)+'</span></div>'+noteFor(D)+
   '<ul class="lines">'+boxItems().map(function(it){return '<li><span>'+box.q[it.name]+' &times; '+it.name+'</span><span>'+money(box.q[it.name]*it.price)+'</span></li>'}).join('')+'<li class="dl" id="dline" style="display:none"></li><li id="txline" style="display:none"><span>Tax</span><span id="ctax"></span></li><li class="t"><span>Total</span><span id="ctot">'+money(boxTotal())+'</span></li></ul>'+
   '<div class="code"><input id="ccode" placeholder="Discount code" autocomplete="off" aria-label="Discount code"><button type="button" id="capply">Apply</button></div><p id="cmsg" style="font-size:12px;margin:-8px 0 0;color:var(--soft);min-height:1em">Have a Donutste gift card? Choose it under Pay with.</p>'+
   '<label>Name<input autocomplete="name" id="cn"></label><label>Email<input type="email" autocomplete="email" id="ce"></label><label>Phone<input type="tel" autocomplete="tel" id="cp"></label>'+
@@ -421,7 +422,7 @@ document.getElementById('cobtn').addEventListener('click',function(e){e.preventD
   payBtn.addEventListener('click',function(){
     var nm=document.getElementById('cn').value.trim(),em=document.getElementById('ce').value.trim(),ph=document.getElementById('cp').value.trim();
     if(!nm||!/.+@.+\..+/.test(em)||ph.replace(/\D/g,'').length<10){err.textContent='Please add your name, email and phone number.';return}
-    function done(rec){pn.innerHTML='<button class="x" type="button" aria-label="Close">&times;</button><div class="done"><div class="kicker" style="justify-content:center">Order placed</div><h3>See you<br><em style="font-style:italic;text-transform:none;color:var(--pink)">'+D.name+'.</em></h3><p>Pickup '+fmt(dt)+'<br>'+hoursFor(D)+'<br>'+addrFor(D)+'</p><p style="font-size:12px">'+(rec?'A receipt is on its way to your email. <a href="'+rec+'" target="_blank" rel="noopener" style="text-decoration:underline">View receipt</a>':'(Preview: no real order was placed.)')+'</p></div>';
+    function done(rec){pn.innerHTML='<button class="x" type="button" aria-label="Close">&times;</button><div class="done"><div class="kicker" style="justify-content:center">Order placed</div><h3>See you<br><em style="font-style:italic;text-transform:none;color:var(--pink)">'+D.name+'.</em></h3><p>Pickup '+fmt(dt)+'<br>'+hoursFor(D)+'<br>'+addrFor(D)+'</p>'+noteFor(D)+'<p style="font-size:12px">'+(rec?'A receipt is on its way to your email. <a href="'+rec+'" target="_blank" rel="noopener" style="text-decoration:underline">View receipt</a>':'(Preview: no real order was placed.)')+'</p></div>';
       pn.querySelector('.x').addEventListener('click',function(){box={day:null,q:{}};closeD();render()})}
     if(!LIVE){done('');return}
     var src=meth==='gift'?gcard:card;
@@ -443,7 +444,7 @@ function loadMenu(first){return fetch('/api/menu'+(first?'':'?r='+Date.now())).t
   // Days come from Square: any weekday with pickup hours or a day category with items gets its own section.
   if(m.days&&m.days.length){var ND={};m.days.forEach(function(x){if(EV?x.key!==EV.key:x.page)return;ND[x.key]=x.popup?{name:x.name,popup:true}:{name:x.name,dow:x.dow,date:x.date,special:x.special,hours:H[x.key]||'Pickup hours posted soon',place:x.place,addr:x.addr?[x.place,x.addr].filter(Boolean).join(', '):(m.address||'')}});if(EV&&!ND[EV.key]){ND[EV.key]=EV.day}if(Object.keys(ND).length){DAYS=ND;jumpUI()}}
   else if(!EV)Object.keys(DAYS).forEach(function(k){if(!DAYS[k].popup){DAYS[k].hours=H[k]||'Pickup hours posted soon';if(m.address)DAYS[k].addr=m.address}});
-  POPUP=m.popup||null;LOADING=false;render();if(first)goHash()}).catch(function(){if(first){LOADING=false;render()}})}
+  POPUP=m.popup||null;if(POPUP&&POPUP.focus&&!EV){Object.keys(DAYS).forEach(function(k){if(!DAYS[k].popup)delete DAYS[k]});jumpUI()}LOADING=false;render();if(first)goHash()}).catch(function(){if(first){LOADING=false;render()}})}
 if(LIVE){loadMenu(true);var lastChk=Date.now();
   function recheck(){if(document.visibilityState!=='visible'||Date.now()-lastChk<60e3)return;lastChk=Date.now();loadMenu(false)}
   document.addEventListener('visibilitychange',recheck);addEventListener('focus',recheck);setInterval(function(){lastChk=0;recheck()},5*60e3)}
