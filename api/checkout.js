@@ -17,7 +17,7 @@ module.exports = async (req, res) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return send(res, 400, { error: 'Pickup date missing.' });
 
     const menu = await getMenu();
-    const popup = (manualPopup && manualPopup.date ? manualPopup : menu.popup) || {};
+    const popup = menu.popup || {};
     const tz = menu.timezone;
     const D = menu.days.find((d) => d.key === day);
     if (!D) return send(res, 400, { error: 'Unknown pickup day.' });
@@ -49,7 +49,7 @@ module.exports = async (req, res) => {
     // Same-day order after the start time: pick up as soon as possible (now + 15 min), still within the hours.
     if (date === today && start <= nowHM) { const t = new Date(Date.now() + 15 * 60e3); start = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(t); }
     const pickupAt = zonedISO(date, start, tz);
-    const LOC = D.popup || D.atPopupLoc ? POPUP_LOCATION_ID() : LOCATION_ID();
+    const LOC = (D.popup && !popup.mainLoc) || D.atPopupLoc ? POPUP_LOCATION_ID() : LOCATION_ID();
 
     let disc = null;
     if (code) { disc = await findDiscount(code, LOC); if (!disc) return send(res, 400, { error: 'That discount code isn’t valid.' }); }
@@ -65,7 +65,7 @@ module.exports = async (req, res) => {
           type: 'PICKUP', state: 'PROPOSED',
           pickup_details: {
             schedule_type: 'SCHEDULED', pickup_at: pickupAt,
-            note: 'Pickup ' + D.name + ' ' + date + (D.popup && popup.place ? ' at ' + popup.place : D.place ? ' at ' + D.place : ''),
+            note: ('Pickup ' + D.name + ' ' + date + (D.popup && popup.place ? ' at ' + popup.place : D.place ? ' at ' + D.place : '') + (D.popup && popup.note ? '. ' + popup.note : '')).slice(0, 500),
             recipient: { display_name: String(name).slice(0, 255), email_address: String(email).slice(0, 255), phone_number: String(phone).slice(0, 32) },
           },
         }],
@@ -84,7 +84,8 @@ module.exports = async (req, res) => {
         await sendMail(email, 'Your Donutste order · pickup ' + dateLabel, orderEmail({
           name, dayName: D.popup ? 'at the pop-up' : D.name, dateLabel,
           hours: D.popup ? (popup.hours || '') : (menu.hours[day] || ''),
-          addr: D.popup ? (popup.addr || '') : D.addr ? [D.place, D.addr].filter(Boolean).join(', ') : (menu.address || ''),
+          addr: D.popup ? [popup.place, popup.addr].filter(Boolean).join(', ') : D.addr ? [D.place, D.addr].filter(Boolean).join(', ') : (menu.address || ''),
+          note: D.popup ? (popup.note || '') : '',
           lines: (o.line_items || []).map((l) => ({ qty: l.quantity, name: l.name, amount: Number(l.gross_sales_money.amount) / 100 })),
           total: Number(o.total_money.amount) / 100,
           discountName: disc0 && disc0.name, discountOff: Number((o.total_discount_money || {}).amount || 0) / 100, receiptUrl,

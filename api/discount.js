@@ -5,7 +5,8 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
   try {
     const { code, day, lines } = await readBody(req);
-    const popLoc = day === 'Pop' || (DAYS.find((x) => x.key === day) || {}).atPopupLoc;
+    let popMain = false; try { const M = require('../popup.json'); popMain = !!(M && M.date && M.mainLoc); } catch (_) {}
+    const popLoc = (day === 'Pop' && !popMain) || (DAYS.find((x) => x.key === day) || {}).atPopupLoc;
     const LOC = popLoc ? POPUP_LOCATION_ID() : LOCATION_ID();
     let d = null;
     if (code) { d = await findDiscount(code, LOC); if (!d) return send(res, 404, { error: 'That code isn’t valid.' }); }
