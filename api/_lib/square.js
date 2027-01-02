@@ -225,6 +225,8 @@ async function getMenu(debug) {
   try { const M = require('../../popup.json'); if (M && M.date && M.date >= todayIn(L.timezone || 'America/New_York')) popup = M; } catch (_) {}
   // No pop-up scheduled (no hours at the pop-up location): nothing can be ordered for the pop-up day.
   if (!popup) for (let k = items.length - 1; k >= 0; k--) { items[k].days = items[k].days.filter((dk) => dk !== 'Pop'); if (!items[k].days.length) items.splice(k, 1); }
+  // Closed days (closed.json), e.g. {"Wed":"2027-01-06"}: that pickup day is off until the date has passed.
+  try { const C = require('../../closed.json'); const t0 = todayIn(L.timezone || 'America/New_York'); Object.keys(C).forEach((dk) => { if (!C[dk] || t0 > C[dk]) return; delete hours[dk]; for (let k = items.length - 1; k >= 0; k--) { items[k].days = items[k].days.filter((x) => x !== dk); if (!items[k].days.length) items.splice(k, 1); } }); } catch (_) {}
   if (!debug) items.forEach((i) => delete i._dbg);
   // Bottles go on every regular (not holiday, not pop-up) day that is open or has items.
   const regDays = DAYS.filter((d) => !d.special && !d.popup && (hours[d.key] || items.some((i) => !i.bottle && i.days.includes(d.key)))).map((d) => d.key);
