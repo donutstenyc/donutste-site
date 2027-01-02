@@ -108,6 +108,7 @@ async function getMenu(debug) {
 
   const atLoc = (o, id) => (o.present_at_all_locations !== false || (o.present_at_location_ids || []).includes(id)) && !(o.absent_at_location_ids || []).includes(id);
   const PID = POPUP_LOCATION_ID();
+  let popMain = false, popOnly = null; try { const M = require('../../popup.json'); popMain = !!(M && M.date && M.mainLoc); popOnly = M && M.date && Array.isArray(M.items) ? M.items : null; } catch (_) {}
   const here = (o) => atLoc(o, L.id) || atLoc(o, PID);
   const items = [];
   // Stock counts (items tracked by stock count in Square): a count of 0 or less = sold out,
@@ -130,7 +131,9 @@ async function getMenu(debug) {
     // Only what is switched on for Square Online right now (Square: Item > Online visibility).
     if (!debug && d.ecom_visibility !== 'VISIBLE') return;
     const catIds = (d.categories || []).map((c) => c.id).concat(d.category_id ? [d.category_id] : []);
-    const days = [...new Set(catIds.map((c) => dayOfCat[c]).filter(Boolean))];
+    let days = [...new Set(catIds.map((c) => dayOfCat[c]).filter(Boolean))];
+    // A manual pop-up can list exactly which items it sells (popup.json "items"); other pop-up items stay off.
+    if (popOnly && days.includes('Pop') && !popOnly.includes(o.id)) days = days.filter((k) => k !== 'Pop');
     // Bottled drinks: Square categories starting with "Bottled" (Bottled Coffee / Matcha / Refresher / Drinks).
     // They are not tied to one day: switched on for Square Online, they show as add-ons on every regular pickup day.
     if (debug === 'cat') (globalThis.__all = globalThis.__all || []).push({ id: o.id, n: d.name, c: catIds.map((c) => cats[c]).filter(Boolean), d: (d.description_plaintext || d.description || '').trim(), v: d.ecom_visibility });
@@ -139,12 +142,14 @@ async function getMenu(debug) {
     if (!days.length) { if (debug && d.ecom_visibility === 'VISIBLE') (globalThis.__nod = globalThis.__nod || []).push(d.name + ' [' + catIds.map((c) => cats[c]).join(', ') + ']'); return; }
     // Sold out comes from the location the item is sold at: pop-up-only items read the pop-up location,
     // everything else reads the main location.
-    const soldLoc = PID !== L.id && days.length && days.every((k) => k === 'Pop' || (DAYS.find((x) => x.key === k) || {}).atPopupLoc) ? PID : L.id;
+    const soldLoc = PID !== L.id && !popMain && days.length && days.every((k) => k === 'Pop' || (DAYS.find((x) => x.key === k) || {}).atPopupLoc) ? PID : L.id;
     const vars = (d.variations || []).filter((v) => !v.is_deleted && here(v)).map((v) => {
       const vd = v.item_variation_data || {};
       const ov = (vd.location_overrides || []).find((x) => x.location_id === soldLoc) || {};
-      const left = tracked(v, soldLoc) ? (counts[v.id + '@' + soldLoc] || 0) : null;
-      return { id: v.id, name: vd.name || '', cents: vd.price_money ? Number(vd.price_money.amount) : null, soldOut: !!ov.sold_out || (left != null && left <= 0), left };
+      // Manual pop-up sold through the main location: stock counts are not used (the team counts at the event).
+      const noStock = popMain && days.length && days.every((k) => k === 'Pop');
+      const left = !noStock && tracked(v, soldLoc) ? (counts[v.id + '@' + soldLoc] || 0) : null;
+      return { id: v.id, name: vd.name || '', cents: vd.price_money ? Number(vd.price_money.amount) : null, soldOut: noStock ? false : (!!ov.sold_out || (left != null && left <= 0)), left };
     }).filter((v) => v.cents != null);
     if (!vars.length) return;
     const special = days.filter((k) => (DAYS.find((x) => x.key === k) || {}).special);
@@ -216,6 +221,8 @@ async function getMenu(debug) {
       }
     }
   }
+  // Manual pop-up (popup.json) wins over the pop-up location's hours until its date has passed.
+  try { const M = require('../../popup.json'); if (M && M.date && M.date >= todayIn(L.timezone || 'America/New_York')) popup = M; } catch (_) {}
   // No pop-up scheduled (no hours at the pop-up location): nothing can be ordered for the pop-up day.
   if (!popup) for (let k = items.length - 1; k >= 0; k--) { items[k].days = items[k].days.filter((dk) => dk !== 'Pop'); if (!items[k].days.length) items.splice(k, 1); }
   if (!debug) items.forEach((i) => delete i._dbg);
