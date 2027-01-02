@@ -115,6 +115,7 @@
   st.textContent =
     'header nav{font-size:16px!important;gap:clamp(22px,2.4vw,40px)!important;letter-spacing:.01em}' +
     'header nav a{font-weight:500;opacity:1}' +
+    'header:not(.dk-s) nav a{color:#FB5588!important}' +
     'header .pill{font-size:15px!important;padding:11px 12px 11px 20px!important}' +
     'header{transition:background .3s,box-shadow .3s}' +
     'header.dk-s{background:rgba(248,241,234,.96)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 1px 0 rgba(34,19,11,.08)}' +
