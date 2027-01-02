@@ -133,7 +133,7 @@ async function getMenu(debug) {
     const catIds = (d.categories || []).map((c) => c.id).concat(d.category_id ? [d.category_id] : []);
     let days = [...new Set(catIds.map((c) => dayOfCat[c]).filter(Boolean))];
     // A manual pop-up can list exactly which items it sells (popup.json "items"); other pop-up items stay off.
-    if (popOnly && days.includes('Pop') && !popOnly.includes(o.id)) days = days.filter((k) => k !== 'Pop');
+    if (popOnly && days.includes('Pop')) days = popOnly.includes(o.id) ? ['Pop'] : days.filter((k) => k !== 'Pop');
     // Bottled drinks: Square categories starting with "Bottled" (Bottled Coffee / Matcha / Refresher / Drinks).
     // They are not tied to one day: switched on for Square Online, they show as add-ons on every regular pickup day.
     if (debug === 'cat') (globalThis.__all = globalThis.__all || []).push({ id: o.id, n: d.name, c: catIds.map((c) => cats[c]).filter(Boolean), d: (d.description_plaintext || d.description || '').trim(), v: d.ecom_visibility });
